@@ -88,14 +88,17 @@ try {
   mark = mock.log.length;
   r = await sql(`SELECT prod.service_name, stg.region AS staging_region FROM railway.services.service_instances prod JOIN railway.services.service_instances stg ON stg.service_id = prod.service_id WHERE prod.environment_id = '${IDS.environment}' AND stg.environment_id = '7d3f0a5c-2e8b-4196-a4d7-5c1e9b3f6a08'`);
   calls = since(mark);
-  check('self join with different parameter values reads both', calls.length === 2 && r.rows?.length === 2, r.err || `${calls.length} requests, ${r.rows?.length} rows`);
-  // pinned as observed: the GraphQL read path takes no parameters from
-  // another table's rows. When this fails the engine has gained dependent
-  // joins for GraphQL methods and the docs can say so.
+  // stackql >= v1 may read the second alias per row of the first through the
+  // get method (service_id comes from the join condition), so the request
+  // count is not fixed; both environments must be read and both rows returned
+  check('self join with different parameter values reads both', r.rows?.length === 2 && [IDS.environment, '7d3f0a5c-2e8b-4196-a4d7-5c1e9b3f6a08'].every((env) => calls.some((c) => c.query.includes(`"${env}"`))), r.err || `${calls.length} requests, ${r.rows?.length} rows`);
+  // pinned as observed: up to stackql v0.12 the GraphQL read path took no
+  // parameters from another table's rows (no rows, no error). stackql >= v1
+  // (omnisdk) supplies them: one environments request per project row.
   mark = mock.log.length;
   r = await sql(`SELECT p.name AS project, e.name AS environment FROM railway.projects.projects p JOIN railway.environments.environments e ON e.project_id = p.id WHERE p.workspace_id = '${IDS.workspace}'`);
   calls = since(mark);
-  check('pinned: a join cannot supply a required parameter (no rows, no error, no request for the dependent side)', !r.err && (r.rows?.length ?? 0) === 0 && calls.every((c) => !/environments\(/.test(c.query)), r.err || `${r.rows?.length} rows, ${calls.length} requests`);
+  check('pinned: a join supplies a required parameter from the other side (one dependent request per row)', !r.err && r.rows?.length === 3 && ['alpha', 'beta', 'gamma'].every((n) => r.rows.some((x) => x.project === n && x.environment === 'production')) && [IDS.project1, IDS.project2, IDS.project3].every((id) => calls.some((c) => /environments\(/.test(c.query) && c.query.includes(`projectId: "${id}"`))), r.err || `${r.rows?.length} rows, ${calls.length} requests`);
 
   console.log('\nget by id');
   mark = mock.log.length;
@@ -182,7 +185,10 @@ try {
 
   console.log('\nGraphQL errors on the read path');
   r = await sql("SELECT id FROM railway.projects.projects WHERE workspace_id = 'trigger-error'");
-  check('errors array (HTTP 200) fails the SELECT with the API message', r.rows === null && /graphql error: Not Authorized/.test(r.err || ''), JSON.stringify(r).slice(0, 200));
+  // stackql >= v1 raises on the errors array itself on the GraphQL read path
+  // (omnisdk docx/graphql.go: "graphql response errors: [...]") before the
+  // response transform's "graphql error: ..." message; both carry the API message
+  check('errors array (HTTP 200) fails the SELECT with the API message', r.rows === null && /graphql (response )?errors?: .*Not Authorized/.test(r.err || ''), JSON.stringify(r).slice(0, 200));
   r = await sql('SELECT id FROM railway.projects.projects', { env: { RAILWAY_TOKEN: 'wrong-token' } });
   check('a rejected token fails the SELECT', r.rows === null && /Not Authorized/.test(r.err || ''), JSON.stringify(r).slice(0, 200));
 
@@ -271,10 +277,13 @@ try {
   check('boolean attribute of an EXEC method supplied as a string, sent as a boolean', call?.variables?.favorite === true && r.rows && String(r.rows[0]?.result) === 'true', `${JSON.stringify(call?.variables)} ${r.text}`);
   r = await sql(`SELECT result FROM railway.projects.project_favorites WHERE workspace_id = '${IDS.workspace}'`);
   check('the EXEC took effect (favorite listed)', r.rows && r.rows.length === 1 && r.rows[0].result === IDS.project1, r.err || JSON.stringify(r.rows));
+  // stackql >= v1 merges the @params into the @@json body and rejects a key
+  // supplied both ways ("is both a param and a body constant", omnisdk
+  // graph.go), so the @@json document carries only the typed attributes
   mark = mock.log.length;
-  r = await sql(`EXEC /*+ SHOWRESULTS */ railway.services.service_instances.update @service_id = '${IDS.service1}', @environment_id = '${IDS.environment}' @@json = '{"service_id": "${IDS.service1}", "environment_id": "${IDS.environment}", "num_replicas": 2, "sleep_application": false}'`);
+  r = await sql(`EXEC /*+ SHOWRESULTS */ railway.services.service_instances.update @service_id = '${IDS.service1}', @environment_id = '${IDS.environment}' @@json = '{"num_replicas": 2, "sleep_application": false}'`);
   call = since(mark)[0];
-  check('a typed body for a non-EXEC method run through EXEC is supplied as @@json', call?.variables?.num_replicas === 2 && call?.variables?.sleep_application === false, `${JSON.stringify(call?.variables)} ${r.text}`);
+  check('a typed body for a non-EXEC method run through EXEC is supplied as @@json', call?.variables?.num_replicas === 2 && call?.variables?.sleep_application === false && call?.variables?.service_id === IDS.service1 && call?.variables?.environment_id === IDS.environment, `${JSON.stringify(call?.variables)} ${r.text}`);
 
   console.log('\nstatement forms used by the generated docs');
   // website/scripts/sanitize-docs.mjs writes the DELETE, UPDATE and EXEC
