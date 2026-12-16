@@ -12,6 +12,7 @@ description: Query, provision and manage Railway projects, environments, service
 custom_edit_url: null
 image: /img/stackql-railway-provider-featured-image.png
 id: 'provider-intro'
+softwareApplication: true
 ---
 
 import CopyableCode from '@site/src/components/CopyableCode/CopyableCode';
