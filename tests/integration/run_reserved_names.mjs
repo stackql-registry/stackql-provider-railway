@@ -42,6 +42,7 @@ const suffix = policy.reservedColumnSuffix || '_';
 const names = new Map(); // name -> first place it was seen
 const servicesDir = path.join(repoRoot, 'provider-dev', 'openapi', 'src', PROVIDER, PROVIDER_VERSION, 'services');
 let carrierColumns = new Set();
+const carrierParams = new Set();
 for (const file of fs.readdirSync(servicesDir).sort()) {
   const service = file.replace('.yaml', '');
   const doc = yaml.load(fs.readFileSync(path.join(servicesDir, file), 'utf8'));
@@ -54,6 +55,9 @@ for (const file of fs.readdirSync(servicesDir).sort()) {
     const q = new URLSearchParams(pathKey.split('?')[1]);
     const id = `${service}.${q.get('__resource')}.${q.get('__method')}`;
     for (const p of item.post.parameters || []) see(p.name, `parameter of ${id}`);
+    // stackql >= v1 publishes a SELECT method's parameters as columns of its
+    // rows (omnisdk withParams / echoParams), so the carrier "has" them
+    if (id === 'platform.regions.list') for (const p of item.post.parameters || []) carrierParams.add(p.name);
     for (const k of Object.keys(item.post.requestBody?.content?.['application/json']?.schema?.properties || {})) see(k, `body attribute of ${id}`);
   }
 }
@@ -66,7 +70,7 @@ const mock = await startMockServer();
 const reg = materializeMockRegistry(mock.port, 'reserved');
 const registry = registryArg(reg.root);
 const carrier = `${PROVIDER}.platform.regions`;
-const candidates = [...names.keys()].filter((n) => !carrierColumns.has(n)).sort();
+const candidates = [...names.keys()].filter((n) => !carrierColumns.has(n) && !carrierParams.has(n)).sort();
 const valid = (name, text) => new RegExp(`no such column: ${name} \\(`).test(text);
 
 const reserved = [];
