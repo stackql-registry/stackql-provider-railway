@@ -9,7 +9,7 @@ keywords:
   - infrastructure-as-code
   - configuration-as-data
   - cloud inventory
-description: Query, deploy and manage railway resources using SQL
+description: "Query, deploy and manage the environment_pending_work resource in the railway environments service using SQL"
 custom_edit_url: null
 image: /img/stackql-railway-provider-featured-image.png
 ---
