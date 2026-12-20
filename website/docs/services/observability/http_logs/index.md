@@ -175,7 +175,7 @@ The following methods are available for this resource:
     <td><a href="#list"><CopyableCode code="list" /></a></td>
     <td><CopyableCode code="select" /></td>
     <td><a href="#parameter-deployment_id"><code>deployment_id</code></a></td>
-    <td><a href="#parameter-after_date"><code>after_date</code></a>, <a href="#parameter-after_limit"><code>after_limit</code></a>, <a href="#parameter-anchor_date"><code>anchor_date</code></a>, <a href="#parameter-before_date"><code>before_date</code></a>, <a href="#parameter-before_limit"><code>before_limit</code></a>, <a href="#parameter-filter"><code>filter</code></a></td>
+    <td><a href="#parameter-after_date"><code>after_date</code></a>, <a href="#parameter-after_limit"><code>after_limit</code></a>, <a href="#parameter-anchor_date"><code>anchor_date</code></a>, <a href="#parameter-before_date"><code>before_date</code></a>, <a href="#parameter-before_limit"><code>before_limit</code></a>, <a href="#parameter-filter"><code>filter</code></a>, <a href="#parameter-limit"><code>limit</code></a></td>
     <td>Fetch HTTP logs for a deployment. Backed by the Railway GraphQL query httpLogs. A SQL LIMIT is pushed down to the limit argument.</td>
 </tr>
 </tbody>
@@ -229,6 +229,11 @@ Parameters can be passed in the `WHERE` clause of a query. Check the [Methods](#
     <td><code>string</code></td>
     <td>Filter logs using a query syntax.</td>
 </tr>
+<tr id="parameter-limit">
+    <td><CopyableCode code="limit" /></td>
+    <td><code>integer</code></td>
+    <td>Limit the number of logs returned (defaults 100, max 5000).</td>
+</tr>
 </tbody>
 </table>
 
@@ -274,6 +279,7 @@ AND anchor_date = '{{ anchor_date }}'
 AND before_date = '{{ before_date }}'
 AND before_limit = '{{ before_limit }}'
 AND filter = '{{ filter }}'
+AND "limit" = '{{ limit }}'
 ;
 ```
 </TabItem>

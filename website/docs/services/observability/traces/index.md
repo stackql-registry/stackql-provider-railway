@@ -140,7 +140,7 @@ The following methods are available for this resource:
     <td><a href="#list"><CopyableCode code="list" /></a></td>
     <td><CopyableCode code="select" /></td>
     <td><a href="#parameter-environment_id"><code>environment_id</code></a></td>
-    <td><a href="#parameter-end_date"><code>end_date</code></a>, <a href="#parameter-filter"><code>filter</code></a>, <a href="#parameter-service_id"><code>service_id</code></a>, <a href="#parameter-start_date"><code>start_date</code></a></td>
+    <td><a href="#parameter-end_date"><code>end_date</code></a>, <a href="#parameter-filter"><code>filter</code></a>, <a href="#parameter-limit"><code>limit</code></a>, <a href="#parameter-service_id"><code>service_id</code></a>, <a href="#parameter-start_date"><code>start_date</code></a></td>
     <td>Traces of an environment with at least one span matching the filter, newest first. Backed by the Railway GraphQL query traces. A SQL LIMIT is pushed down to the limit argument.</td>
 </tr>
 </tbody>
@@ -173,6 +173,11 @@ Parameters can be passed in the `WHERE` clause of a query. Check the [Methods](#
     <td><CopyableCode code="filter" /></td>
     <td><code>string</code></td>
     <td>Filter expression over spans, e.g. @status:error @component:edge @duration:&gt;500 @http.route:/api/users. Built-in fields: trace, span, name, serviceName, service, deployment, replica, component, kind, status, duration (ms). Any other @key looks the key up in the span and resource attributes; free text matches the span name. Prefix a term with - to exclude it.</td>
+</tr>
+<tr id="parameter-limit">
+    <td><CopyableCode code="limit" /></td>
+    <td><code>integer</code></td>
+    <td>Traces returned (defaults 100, max 500).</td>
 </tr>
 <tr id="parameter-service_id">
     <td><CopyableCode code="service_id" /></td>
@@ -218,6 +223,7 @@ FROM railway.observability.traces
 WHERE environment_id = '{{ environment_id }}' -- required
 AND end_date = '{{ end_date }}'
 AND filter = '{{ filter }}'
+AND "limit" = '{{ limit }}'
 AND service_id = '{{ service_id }}'
 AND start_date = '{{ start_date }}'
 ;

@@ -24,7 +24,11 @@
 //   - the Methods table lists the attributes of DELETE and EXEC methods, and
 //     the Parameters table gains a row for every attribute it links to
 //
-// Both parts are idempotent. Run after `npm run generate-docs`, before
+// Part 3 - reserved words. The log and trace reads take a `limit` argument,
+// which SQL only accepts as a quoted identifier; the generated examples write
+// it bare. SQL LIMIT is pushed down to the same argument.
+//
+// All parts are idempotent. Run after `npm run generate-docs`, before
 // building the website.
 
 import fs from 'node:fs';
@@ -333,6 +337,7 @@ function walk(dir) {
         if (methods && methods.size > 0) after = railwayPasses(after, rel[0], rel[1], methods);
       }
       after = sanitize(after).text;
+      after = after.replace(/^((?:WHERE|AND) )limit( = )/gm, '$1"limit"$2');
       if (after !== before) {
         fs.writeFileSync(p, after);
         filesChanged++;

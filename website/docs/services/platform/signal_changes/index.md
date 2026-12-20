@@ -115,7 +115,7 @@ The following methods are available for this resource:
     <td><a href="#list"><CopyableCode code="list" /></a></td>
     <td><CopyableCode code="select" /></td>
     <td><a href="#parameter-name"><code>name</code></a></td>
-    <td><a href="#parameter-owner"><code>owner</code></a></td>
+    <td><a href="#parameter-limit"><code>limit</code></a>, <a href="#parameter-owner"><code>owner</code></a></td>
     <td>Recent audit log entries for a signal. Backed by the Railway GraphQL query signalChanges. A SQL LIMIT is pushed down to the limit argument.</td>
 </tr>
 </tbody>
@@ -137,6 +137,11 @@ Parameters can be passed in the `WHERE` clause of a query. Check the [Methods](#
 <tr id="parameter-name">
     <td><CopyableCode code="name" /></td>
     <td><code>string</code></td>
+    <td></td>
+</tr>
+<tr id="parameter-limit">
+    <td><CopyableCode code="limit" /></td>
+    <td><code>integer</code></td>
     <td></td>
 </tr>
 <tr id="parameter-owner">
@@ -171,6 +176,7 @@ prev_state,
 seq
 FROM railway.platform.signal_changes
 WHERE name = '{{ name }}' -- required
+AND "limit" = '{{ limit }}'
 AND owner = '{{ owner }}'
 ;
 ```

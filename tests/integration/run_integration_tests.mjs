@@ -181,6 +181,10 @@ try {
   r = await sql(`SELECT message FROM railway.observability.build_logs WHERE deployment_id = '${IDS.deployment}' AND "limit" = 2`);
   q = since(mark)[0]?.query || '';
   check('a quoted "limit" predicate sets the limit argument', /limit: 2 /.test(q), r.err || q.slice(0, 160));
+  mark = mock.log.length;
+  r = await sql(`SELECT message FROM railway.observability.build_logs WHERE deployment_id = '${IDS.deployment}' AND "limit" = '2'`);
+  q = since(mark)[0]?.query || '';
+  check('the form the generated docs show ("limit" = a quoted value) does too', /limit: 2 /.test(q), r.err || q.slice(0, 160));
 
   console.log('\nreserved word column');
   r = await sql('SELECT id, name, default_ FROM railway.platform.signals');
