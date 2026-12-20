@@ -62,7 +62,8 @@ bin/                       fetch-schema.sh, start/stop/server-status.sh, test-me
 ## Things to know
 
 - `all_services.csv` is the stability contract for published resource names, keyed on the upstream GraphQL operation (the `tags` column). The baseline is the committed file (git HEAD). A mapping change is a breaking change: accept it explicitly, record it in NOTES.md, call it out in the release notes
-- `DELETE` and `EXEC` without `/*+ SHOWRESULTS */` report success whatever the API answered (engine behaviour, pinned in the integration suite). Tests follow a DELETE with a read
+- Up to stackql v1.2 `DELETE` and `EXEC` without `/*+ SHOWRESULTS */` report success whatever the API answered; later versions surface the API's message, which the integration suite asserts. Live tests still follow a DELETE with a read
+- Declare an argument `in: path` when it is request scope or a raw GraphQL literal, `in: query` when it is also a valid filter on the returned column: stackql v1 checks `in: query` predicates again on the rows (NOTES.md finding 12)
 - `UPDATE ... SET` values reach the provider as strings; the request template coerces Boolean / Int / Float / JSON. `SET flag = true` is rejected by the engine; write `'true'`
 - `EXEC` only accepts `@params` declared as string, object or array, so EXEC-only methods declare Boolean and numeric attributes as strings
 - Up to stackql v0.12 a join could not supply a required parameter from another resource's rows (no rows, no error); stackql v1 does (one dependent request per row). Both are recorded in NOTES.md finding 16; the integration suite pins the v1 behaviour. Examples read across parents with an `IN` list and give every resource in a join its own parameters in `WHERE`. Assert rows, not the absence of an error

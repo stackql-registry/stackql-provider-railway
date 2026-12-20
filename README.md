@@ -181,7 +181,7 @@ The site publishes via GitHub Pages; DNS: `railway-provider.stackql.io` CNAME ->
 
 ## Known Limitations
 
-- `DELETE`, and `EXEC` without the `SHOWRESULTS` hint, report success whatever the API answered, because the API reports failures inside an HTTP 200 and the engine does not read the response of those statements. Use `EXEC /*+ SHOWRESULTS */` or read the object back.
+- Up to stackql v1.2, `DELETE`, and `EXEC` without the `SHOWRESULTS` hint, report success whatever the API answered, because the API reports failures inside an HTTP 200 and the engine does not read the response of those statements. Later versions report the API's message. Use `EXEC /*+ SHOWRESULTS */` or read the object back.
 - `UPDATE` values are written as strings (`SET pr_deploys = 'true'`); the provider converts them to the API's types.
 - Boolean and numeric attributes of `EXEC` methods are passed as strings (`@favorite = 'true'`).
 - Arguments that take a list or a nested input object are written as GraphQL literals (`measurements = '[CPU_USAGE]'`).

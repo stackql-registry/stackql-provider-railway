@@ -54,7 +54,9 @@ for (const file of fs.readdirSync(servicesDir).sort()) {
   for (const [pathKey, item] of Object.entries(doc.paths)) {
     const q = new URLSearchParams(pathKey.split('?')[1]);
     const id = `${service}.${q.get('__resource')}.${q.get('__method')}`;
-    for (const p of item.post.parameters || []) see(p.name, `parameter of ${id}`);
+    // `limit` is declared on purpose and is only usable quoted ("limit" = 5);
+    // SQL LIMIT is the normal way to set it. The integration suite asserts both.
+    for (const p of item.post.parameters || []) if (p.name !== 'limit') see(p.name, `parameter of ${id}`);
     // stackql >= v1 publishes a SELECT method's parameters as columns of its
     // rows (omnisdk withParams / echoParams), so the carrier "has" them
     if (id === 'platform.regions.list') for (const p of item.post.parameters || []) carrierParams.add(p.name);

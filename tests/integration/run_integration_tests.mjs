@@ -24,8 +24,7 @@
 //     the supplied variables, typed (UPDATE strings coerced back)
 //   - RETURNING projections, scalar results as the `result` column
 //   - the routing query string dropped from the wire, bearer auth
-//   - GraphQL errors surfacing on INSERT, UPDATE and EXEC with SHOWRESULTS;
-//     the engine's handling of DELETE and plain EXEC is pinned as observed
+//   - GraphQL errors surfacing on INSERT, UPDATE, DELETE and EXEC
 //
 // Requires a stackql binary: $STACKQL, ./stackql(.exe), or stackql on PATH.
 //
@@ -178,6 +177,10 @@ try {
   r = await sql(`SELECT message FROM railway.observability.build_logs WHERE deployment_id = '${IDS.deployment}'`);
   q = since(mark)[0]?.query || '';
   check('no LIMIT leaves the limit argument off the wire', !/limit:/.test(q) && r.rows && r.rows.length === 3, q.slice(0, 160));
+  mark = mock.log.length;
+  r = await sql(`SELECT message FROM railway.observability.build_logs WHERE deployment_id = '${IDS.deployment}' AND "limit" = 2`);
+  q = since(mark)[0]?.query || '';
+  check('a quoted "limit" predicate sets the limit argument', /limit: 2 /.test(q), r.err || q.slice(0, 160));
 
   console.log('\nreserved word column');
   r = await sql('SELECT id, name, default_ FROM railway.platform.signals');
@@ -321,13 +324,12 @@ try {
   check('EXEC with SHOWRESULTS fails with the API message', /graphql error: Deployment not found/.test(r.text || ''), r.text);
   r = await sql("EXEC /*+ SHOWRESULTS */ railway.projects.projects.delete @id = 'missing'");
   check('a delete method run through EXEC with SHOWRESULTS fails with the API message', /graphql error: Project not found/.test(r.text || ''), r.text);
-  // Engine behaviour, pinned as observed (NOTES.md finding 4): DELETE and a
-  // plain EXEC skip response processing, so an errors array in an HTTP 200
-  // is not seen. If the engine starts surfacing these, update the notes.
+  // Up to stackql v1.2 DELETE and a plain EXEC skipped response processing, so
+  // an errors array in an HTTP 200 was reported as success (NOTES.md finding 4).
   r = await sql("DELETE FROM railway.projects.projects WHERE id = 'missing'");
-  check('engine limitation pinned: DELETE does not see errors in an HTTP 200', /despatched successfully/.test(r.text || ''), r.text);
+  check('DELETE fails with the API message', /graphql error: Project not found/.test(r.text || '') && !/despatched successfully/.test(r.text || ''), r.text);
   r = await sql("EXEC railway.deployments.deployments.restart @id = 'missing'");
-  check('engine limitation pinned: plain EXEC does not see errors in an HTTP 200', /despatched successfully/.test(r.text || ''), r.text);
+  check('plain EXEC fails with the API message', /graphql error: Deployment not found/.test(r.text || '') && !/despatched successfully/.test(r.text || ''), r.text);
 
   exitCode = finish('integration');
 } finally {

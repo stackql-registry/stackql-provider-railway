@@ -66,7 +66,7 @@ The provider is generated from Railway's GraphQL schema. Queries are `SELECT`; m
 
 :::note Errors on DELETE and EXEC
 
-The Railway API reports a failed operation inside a successful HTTP response. `SELECT`, `INSERT` and `UPDATE` surface the API's message as an error. `DELETE`, and `EXEC` without the `SHOWRESULTS` hint, do not read the response and report success regardless. To see the outcome, run the method with `EXEC /*+ SHOWRESULTS */`, or read the object back:
+The Railway API reports a failed operation inside a successful HTTP response. `SELECT`, `INSERT` and `UPDATE` surface the API's message as an error. Up to stackql v1.2, `DELETE`, and `EXEC` without the `SHOWRESULTS` hint, do not read the response and report success regardless; later versions surface the message there too. On an older version, run the method with `EXEC /*+ SHOWRESULTS */`, or read the object back:
 
 ```sql
 EXEC /*+ SHOWRESULTS */ railway.projects.projects.delete @id = '3a9d5e72-6c1f-4b8a-8e40-5d2c7f9b1a36';
