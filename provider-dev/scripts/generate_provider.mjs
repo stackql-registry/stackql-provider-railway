@@ -228,12 +228,21 @@ function rawParameterNote(leaf) {
   return 'GraphQL value literal, for example {key: "value"}.';
 }
 
+// Required arguments are request scope, and a raw literal ({in: [SUCCESS]}) can
+// never equal the column it filters. stackql v1 (omnisdk) checks an `in: query`
+// predicate again on the returned rows when the response has a column of the
+// same name, which drops every row for both. Path inputs are exempt from that
+// check; the value only ever reaches the API through the query text.
+function parameterIn(leaf) {
+  return leaf.required || leaf.render === 'raw' ? 'path' : 'query';
+}
+
 function parameterFor(leaf) {
   const note = rawParameterNote(leaf);
   const description = [sentence(leaf.description), note].filter(Boolean).join(' ');
   return {
     name: leaf.paramName,
-    in: 'query',
+    in: parameterIn(leaf),
     required: leaf.required,
     ...(description ? { description } : {}),
     schema: leaf.render === 'raw' ? { type: 'string' } : leaf.schema,
@@ -241,8 +250,10 @@ function parameterFor(leaf) {
 }
 
 // SQL LIMIT is pushed down to a `limit` argument where the field has one
-// (the log and trace reads): the engine supplies it as {{ .limit }}, and
-// `limit` is not addressable in a WHERE clause (it is a reserved word).
+// (the log and trace reads): the engine supplies it as {{ .limit }}. It is
+// declared as a parameter because omnisdk (stackql v1) otherwise defaults an
+// undeclared limit to 100, so the argument was sent without a SQL LIMIT. A
+// WHERE clause has to quote it ("limit" = 5), since it is a reserved word.
 function markPushdown(tree) {
   for (const leaf of flattenTree(tree)) {
     if (leaf.gqlName === 'limit' && leaf.namedType === 'Int' && !leaf.isList && !leaf.required) leaf.pushdown = true;
@@ -331,7 +342,7 @@ function buildSelectMethod(row) {
   if (row.hostArgTree) attachTypes(row.hostArgTree, row.host.field);
 
   const leaves = [...flattenTree(row.hostArgTree || []), ...flattenTree(row.argTree)];
-  const parameters = leaves.filter((l) => !l.pushdown).map(parameterFor);
+  const parameters = leaves.map((l) => (l.pushdown ? { ...parameterFor(l), name: 'limit' } : parameterFor(l)));
 
   let lead = '';
   let body;
@@ -396,11 +407,13 @@ function buildSelectMethod(row) {
       } else {
         wrapper.properties[segs[0]] = { type: 'string' };
       }
+      // A wrapper without a hasNext flag signals the end with a null cursor,
+      // where the default strategy stops. page_info needs a boolean flag
+      // (omnisdk: "termination path is not boolean").
       cursor = {
-        strategy: 'page_info',
+        ...(u.cursor.hasNext ? { strategy: 'page_info' } : {}),
         jsonPath: `$.data.${dataPath}.${u.cursor.path}`,
-        // a wrapper without a hasNext flag signals the end with a null cursor
-        terminateOnJsonPath: `$.data.${dataPath}.${u.cursor.hasNext || u.cursor.path}`,
+        ...(u.cursor.hasNext ? { terminateOnJsonPath: `$.data.${dataPath}.${u.cursor.hasNext}` } : {}),
         ...(u.cursor.arg === 'after' ? {} : { format: `${u.cursor.arg}: "{{ .value }}" ` }),
       };
       lead = u.cursor.pageSizeArg ? `${u.cursor.pageSizeArg}: ${u.cursor.pageSize}{{ .cursor }}` : '{{ .cursor }}';
@@ -461,7 +474,7 @@ function buildSelectMethod(row) {
   const all = Object.fromEntries(leaves.map((l) => [l.pushdown ? 'limit' : l.paramName, sampleValue(l)]));
   const cursorSample = cursor.format ? cursor.format.replace('{{ .value }}', 'abc') : ', after: "abc"';
   validateDocument(`${id} (optional parameters absent)`, renderTemplate(query, { ...required, cursor: '' }));
-  validateDocument(`${id} (all parameters supplied)`, renderTemplate(query, { ...all, cursor: cursor.strategy ? cursorSample : '' }));
+  validateDocument(`${id} (all parameters supplied)`, renderTemplate(query, { ...all, cursor: cursor.strategy || cursor.format ? cursorSample : '' }));
 
   const { summary, description } = describe(row);
   const pushdownNote = leaves.some((l) => l.pushdown) ? ' A SQL LIMIT is pushed down to the limit argument.' : '';

@@ -89,7 +89,7 @@ The provider is generated from Railway's GraphQL schema. Queries are `SELECT`; m
 - **Columns are snake_case** (`created_at`, `is_public`). Nested objects are JSON columns read with `json_extract`. Four names that are SQL reserved words carry a trailing underscore: `default_`, `references_`, `replace_`, `values_`.
 - **Filters are pushed down** into the API request. An argument that takes a list is written as a list literal: `measurements = '[CPU_USAGE, MEMORY_USAGE_GB]'` for enum values, `ids = '["...", "..."]'` for strings.
 - **Several parents in one query** are read with an `IN` list on the parameter: `WHERE project_id IN ('...', '...')` makes one request per value.
-- **Joins** are performed by the SQL engine on the rows each resource returns, so every resource in a join takes its own parameters in `WHERE`. A join does not supply a required parameter from the rows of another resource (`ON e.project_id = p.id` with no `project_id` in `WHERE` returns no rows).
+- **Joins** supply a required parameter from the rows of another resource on stackql v1: `ON e.project_id = p.id` with no `project_id` in `WHERE` makes one request per `p` row. stackql v0.12 and earlier do not (that join returns no rows), so the examples here give every resource in a join its own parameters in `WHERE`, which works on both.
 - **`LIMIT` is pushed down** on the log and trace resources, which take a row limit.
 - **`RETURNING`** returns the created or updated object. A mutation that answers with a single value (a token, a flag) returns it as the `result` column.
 - **JSON valued attributes** (a service `source`, a variable collection) are written as JSON text; their keys keep the API's camelCase names.

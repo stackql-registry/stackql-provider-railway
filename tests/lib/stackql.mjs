@@ -28,8 +28,12 @@ export function registryArg(root) {
 }
 
 // The provider declares the https API host; the mock is plain http on a
-// random port, so tests run against a registry copy with only the server
-// url switched. Everything else is byte-identical to the generated docs.
+// random port, so tests run against a registry copy with only the API host
+// switched. Everything else is byte-identical to the generated docs.
+// Every occurrence is switched: the servers block AND the absolute
+// x-stackQL-graphQL url of each read method. stackql >= v1 (omnisdk) sends
+// a GraphQL read to that declared url (docx/graphql.go: `if spec.URL() != ""
+// { g.req.URL = retarget(spec.URL(), base) }`), not to servers[0].
 export function materializeMockRegistry(port, label = 'itest') {
   const tmpRoot = mkdtempSync(path.join(os.tmpdir(), `railway-provider-${label}-`));
   cpSync(generatedRegistry, tmpRoot, { recursive: true });
@@ -38,7 +42,7 @@ export function materializeMockRegistry(port, label = 'itest') {
   for (const f of readdirSync(servicesDir)) {
     const p = path.join(servicesDir, f);
     const text = readFileSync(p, 'utf8');
-    const next = text.replace(`url: ${LIVE_SERVER_URL}`, `url: http://localhost:${port}`);
+    const next = text.replaceAll(`url: ${LIVE_SERVER_URL}`, `url: http://localhost:${port}`);
     if (next !== text) rewritten++;
     writeFileSync(p, next);
   }
