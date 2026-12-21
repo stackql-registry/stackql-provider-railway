@@ -55,7 +55,9 @@ What the engine does with that depends on the verb (`mono_valent_execution.go`: 
 | `DELETE ... RETURNING` | no message; returns `null` |
 | `EXEC` without `SHOWRESULTS` | no - `exec.go` sets skip-response from the hint |
 
-The two "no" rows are pinned in the integration suite as observed engine behaviour, so an engine change shows up as a test change. The smoke suite follows every `DELETE` with a read that proves the object is gone. When the engine gains a GraphQL write path with error selection, the transform should be replaced by it.
+The smoke suite follows every `DELETE` with a read that proves the object is gone. When the engine gains a GraphQL write path with error selection, the transform should be replaced by it.
+
+The table is v0.12 behaviour. On v1.2.1028 (omnisdk engine) the `SELECT` row holds, with omnisdk's own message (`graphql response errors: [... message:Not Authorized ...]`, raised by the GraphQL read path before the transform), but `getRegexpFirstMatch` returned an empty string instead of an error, so no write reported a failure. omnisdk #81 restored the error. On a build of stackql main at 796cd6f (omnisdk v0.1.16-beta20) plus stackql PR #1005, every row of the table is "yes", including `DELETE` and plain `EXEC`. The integration suite now asserts the API's message for all of them.
 
 ## 5. Live API behaviour
 
@@ -72,6 +74,8 @@ The two "no" rows are pinned in the integration suite as observed engine behavio
 `EXEC ... @name = value` is checked by `CheckColUsagesAgainstTable` against the attribute's declared type, and `providerTypeConditionIsValid` (any-sdk `schema.go`) knows `string`, `object`, `array` (a SQL string literal) and `int` / `int32` / `int64` (an integer literal). OpenAPI's `boolean`, `integer` and `number` are not in the list, so an attribute declared with one of them is rejected whatever is supplied (`SHOW key = '@favorite' does NOT match SQL type 'StrVal'`), and `true` is not a literal the EXEC grammar accepts at all.
 
 Resolution: on methods that are reached through `EXEC` alone (SQL verb `exec`), Boolean, Int and Float attributes are declared as strings and coerced by the request template (`@favorite = 'true'` sends `true`). Methods with a SQL verb keep their real types, which `INSERT` needs. To run one of those through `EXEC` with a typed value, the whole body goes in `@@json`, after the required attributes and without a comma: `EXEC ... @service_id = '...', @environment_id = '...' @@json = '{"service_id": "...", "environment_id": "...", "num_replicas": 2}'`. A lone `@@json` does not satisfy a required attribute, and `@params` are not merged into it. All three forms are asserted in the integration suite.
+
+stackql v1.2.1028 (omnisdk engine): `@params` are merged into the `@@json` body and a lone `@@json` carrying the required attributes is accepted. A key supplied both as `@param` and in `@@json` is rejected (`omnisdk: exec: "service_id" is both a param and a body constant`, `pkg/omnisdk/graph.go`), so the form above fails; the `@@json` document carries the typed attributes only: `EXEC ... @service_id = '...', @environment_id = '...' @@json = '{"num_replicas": 2}'`. The integration suite asserts that form.
 
 ## 7. Reserved words
 
@@ -126,9 +130,10 @@ Skip reason codes (95 operations):
 
 ## 12. Pagination and pushdown
 
-- Connections use the any-sdk `page_info` strategy with `first: 100` (gitlab finding 2). Traversal is bounded by `--http.response.pageLimit` (default 20). SQL `LIMIT` is not pushed into `first:`; with cursor traversal a small page would multiply requests rather than bound them.
-- The log and trace reads take a `limit` argument and no cursor; SQL `LIMIT` is pushed down to it (`{{ if .limit }}limit: {{ .limit }}{{ end }}`). `limit` is not declared as a parameter because it is not addressable in a WHERE clause. Asserted with and without `LIMIT`.
+- Connections use the any-sdk `page_info` strategy with `first: 100` (gitlab finding 2). Traversal is bounded by `--http.response.pageLimit` (default 20). SQL `LIMIT` is not pushed into `first:`; with cursor traversal a small page would multiply requests rather than bound them. A wrapper without a `hasNext` flag signals the end with a null cursor; its cursor block declares no strategy, because omnisdk's `page_info` needs a Boolean termination path and its default strategy stops on a null cursor.
+- The log and trace reads take a `limit` argument and no cursor; SQL `LIMIT` is pushed down to it (`{{ if .limit }}limit: {{ .limit }}{{ end }}`). `limit` is declared as an optional parameter since 2026-12-20: omnisdk supplies 100 for a `limit` the document does not declare, so the argument was sent without a SQL `LIMIT`. It is a reserved word, so a WHERE clause has to quote it (`"limit" = 5`). Asserted with and without `LIMIT`, and quoted.
 - Every scalar or enum argument is a typed parameter: strings quoted, enums, numbers and Booleans bare (`false` and `0` render; only an empty string is treated as absent). Input object arguments are flattened one level (`deployments WHERE project_id = ...` renders `input: { projectId: "..." }`). Lists and input objects nested deeper are passed through as GraphQL literals (`measurements = '[CPU_USAGE]'`, `status = '{in: [FAILED]}'`), since the reader has no variables and its templates have no functions.
+- `in:` decides whether a predicate also filters the rows. stackql v1 applies an `in: query` input to the request and again to the rows when the response has a column of the same name; `in: path` inputs go to the request only (`scopeInput` in omnisdk). Required arguments and raw literals are therefore declared `in: path` (`parameterIn` in the generator): a raw literal such as `{in: [FAILED]}` can never equal the column it filters.
 
 ## 13. Selection policy
 
@@ -149,6 +154,8 @@ Observed with stackql v0.12.718 against the mock and the live API.
 - **A join does not supply a required parameter.** `FROM projects p JOIN environments e ON e.project_id = p.id WHERE p.workspace_id = '...'` sends the `projects` request, never an `environments` request, and returns no rows and no error. The GraphQL acquire (`primitivebuilder/graphql_single_select_acquire.go`) builds its requests from the statement's own parameters and has no input stream, where the REST acquire reads the rows of the table it depends on. Every SELECT of this provider is a GraphQL method, so the form is unavailable throughout. A three table chain fails at analysis with `data flow violation detected`, because `id` is both a column and the required parameter of the `get` method. `IN (SELECT ...)` and a subquery in `FROM` are rejected.
 - **What works.** An `IN` list on a parameter (`WHERE project_id IN ('a', 'b')`) makes one request per value. A join in which every resource has its own parameters in `WHERE` is executed by the SQL engine on the returned rows, including a self join of one resource under two aliases with different parameter values. The parameters of the right side of a `LEFT JOIN` go in `WHERE`, not `ON` (`no such column` otherwise); unmatched rows are kept. A join to a REST method of another provider works (`github.repos.repos`).
 - **Tests.** The supported forms and the unsupported one are pinned in the integration suite; the pin fails when the engine gains dependent joins for GraphQL methods. `run_docs_examples.mjs` fails a `SELECT` example that returns no rows, because an error check alone passes the unsupported form.
+- **stackql v1.2.1028 (omnisdk engine).** The join form above now works: the `projects` request is followed by one `environments(projectId: ...)` request per project row, and the rows are joined (measured against the mock; the integration pin asserts this). A self join of `service_instances` under two environments reads the second alias per row through the `get` method, so it makes three requests instead of two; the rows are the same. The docs landing page describes both.
+- **Results, 2026-12-20**, on the build named in finding 4: offline 27/27, integration 88/88, docs examples 45/45, reserved names 690/690, mapping stability 16/16. CI needs a stackql release after v1.2.1028 that includes PR #1005 (open on that date; without it `EXEC /*+ SHOWRESULTS */` returns no rows).
 
 ## Pending
 

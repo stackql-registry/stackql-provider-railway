@@ -12,6 +12,7 @@ description: Query, provision and manage Railway projects, environments, service
 custom_edit_url: null
 image: /img/stackql-railway-provider-featured-image.png
 id: 'provider-intro'
+softwareApplication: true
 ---
 
 import CopyableCode from '@site/src/components/CopyableCode/CopyableCode';
@@ -88,14 +89,14 @@ The provider is generated from Railway's GraphQL schema. Queries are `SELECT`; m
 - **Columns are snake_case** (`created_at`, `is_public`). Nested objects are JSON columns read with `json_extract`. Four names that are SQL reserved words carry a trailing underscore: `default_`, `references_`, `replace_`, `values_`.
 - **Filters are pushed down** into the API request. An argument that takes a list is written as a list literal: `measurements = '[CPU_USAGE, MEMORY_USAGE_GB]'` for enum values, `ids = '["...", "..."]'` for strings.
 - **Several parents in one query** are read with an `IN` list on the parameter: `WHERE project_id IN ('...', '...')` makes one request per value.
-- **Joins** are performed by the SQL engine on the rows each resource returns, so every resource in a join takes its own parameters in `WHERE`. A join does not supply a required parameter from the rows of another resource (`ON e.project_id = p.id` with no `project_id` in `WHERE` returns no rows).
+- **Joins** supply a required parameter from the rows of another resource on stackql v1: `ON e.project_id = p.id` with no `project_id` in `WHERE` makes one request per `p` row. stackql v0.12 and earlier do not (that join returns no rows), so the examples here give every resource in a join its own parameters in `WHERE`, which works on both.
 - **`LIMIT` is pushed down** on the log and trace resources, which take a row limit.
 - **`RETURNING`** returns the created or updated object. A mutation that answers with a single value (a token, a flag) returns it as the `result` column.
 - **JSON valued attributes** (a service `source`, a variable collection) are written as JSON text; their keys keep the API's camelCase names.
 
 :::note Errors on DELETE and EXEC
 
-The Railway API reports a failed operation inside a successful HTTP response. `SELECT`, `INSERT` and `UPDATE` surface the API's message as an error. `DELETE`, and `EXEC` without the `SHOWRESULTS` hint, do not read the response and report success regardless. To see the outcome, run the method with `EXEC /*+ SHOWRESULTS */`, or read the object back:
+The Railway API reports a failed operation inside a successful HTTP response. `SELECT`, `INSERT` and `UPDATE` surface the API's message as an error. Up to stackql v1.2, `DELETE`, and `EXEC` without the `SHOWRESULTS` hint, do not read the response and report success regardless; later versions surface the message there too. On an older version, run the method with `EXEC /*+ SHOWRESULTS */`, or read the object back:
 
 ```sql
 EXEC /*+ SHOWRESULTS */ railway.projects.projects.delete @id = '3a9d5e72-6c1f-4b8a-8e40-5d2c7f9b1a36';

@@ -150,9 +150,12 @@ check('projects: get / list / list_by_ids are SELECT with distinct required para
 check('projects: create is INSERT, update is UPDATE, delete is DELETE', methods.create?.SQLVerb === 'INSERT' && methods.update?.SQLVerb === 'UPDATE' && methods.delete?.SQLVerb === 'DELETE', JSON.stringify(r.rows).slice(0, 300));
 check('projects: lifecycle operations are EXEC methods on the resource', ['transfer', 'leave', 'schedule_delete', 'claim'].every((m) => methods[m]?.SQLVerb === 'EXEC'), Object.keys(methods).join(','));
 
+// stackql >= v1 lists a required request body attribute in RequiredParams
+// with the data__ prefix (omnisdk stackqldoc.Methods); the EXEC statement
+// still binds it by bare name (@id = '...', asserted in the integration suite)
 r = await sql(`SHOW METHODS IN ${PROVIDER}.deployments.deployments`);
 const dm = Object.fromEntries((r.rows || []).map((m) => [m.MethodName, m]));
-check('deployments: redeploy, restart, rollback, stop, cancel are EXEC requiring id', ['redeploy', 'restart', 'rollback', 'stop', 'cancel'].every((m) => dm[m]?.SQLVerb === 'EXEC' && dm[m]?.RequiredParams === 'id'), JSON.stringify(r.rows).slice(0, 300));
+check('deployments: redeploy, restart, rollback, stop, cancel are EXEC requiring id (body attribute, listed as data__id)', ['redeploy', 'restart', 'rollback', 'stop', 'cancel'].every((m) => dm[m]?.SQLVerb === 'EXEC' && dm[m]?.RequiredParams === 'data__id'), JSON.stringify(r.rows).slice(0, 300));
 
 r = await sql(`SHOW METHODS IN ${PROVIDER}.services.services`);
 const sm = Object.fromEntries((r.rows || []).map((m) => [m.MethodName, m]));

@@ -9,7 +9,7 @@ keywords:
   - infrastructure-as-code
   - configuration-as-data
   - cloud inventory
-description: Query, deploy and manage railway resources using SQL
+description: "Query, deploy and manage the build_logs resource in the railway observability service using SQL"
 custom_edit_url: null
 image: /img/stackql-railway-provider-featured-image.png
 ---
@@ -100,7 +100,7 @@ The following methods are available for this resource:
     <td><a href="#list"><CopyableCode code="list" /></a></td>
     <td><CopyableCode code="select" /></td>
     <td><a href="#parameter-deployment_id"><code>deployment_id</code></a></td>
-    <td><a href="#parameter-end_date"><code>end_date</code></a>, <a href="#parameter-filter"><code>filter</code></a>, <a href="#parameter-start_date"><code>start_date</code></a></td>
+    <td><a href="#parameter-end_date"><code>end_date</code></a>, <a href="#parameter-filter"><code>filter</code></a>, <a href="#parameter-limit"><code>limit</code></a>, <a href="#parameter-start_date"><code>start_date</code></a></td>
     <td>Fetch logs for a build. Backed by the Railway GraphQL query buildLogs. A SQL LIMIT is pushed down to the limit argument.</td>
 </tr>
 </tbody>
@@ -134,6 +134,11 @@ Parameters can be passed in the `WHERE` clause of a query. Check the [Methods](#
     <td><code>string</code></td>
     <td>Filter logs by a string. Providing an empty value will match all logs.</td>
 </tr>
+<tr id="parameter-limit">
+    <td><CopyableCode code="limit" /></td>
+    <td><code>integer</code></td>
+    <td>Limit the number of logs returned (defaults 100, max 5000).</td>
+</tr>
 <tr id="parameter-start_date">
     <td><CopyableCode code="start_date" /></td>
     <td><code>string (date-time)</code></td>
@@ -165,6 +170,7 @@ FROM railway.observability.build_logs
 WHERE deployment_id = '{{ deployment_id }}' -- required
 AND end_date = '{{ end_date }}'
 AND filter = '{{ filter }}'
+AND "limit" = '{{ limit }}'
 AND start_date = '{{ start_date }}'
 ;
 ```
