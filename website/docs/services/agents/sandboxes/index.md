@@ -58,6 +58,11 @@ One Sandbox row.
     <td></td>
 </tr>
 <tr>
+    <td><CopyableCode code="name" /></td>
+    <td><code>string</code></td>
+    <td>Unique among the environment's live sandboxes. Null when unnamed.</td>
+</tr>
+<tr>
     <td><CopyableCode code="environment_id" /></td>
     <td><code>string</code></td>
     <td></td>
@@ -68,14 +73,24 @@ One Sandbox row.
     <td></td>
 </tr>
 <tr>
+    <td><CopyableCode code="destroy_after_idle_minutes" /></td>
+    <td><code>integer</code></td>
+    <td>Minutes of inactivity before the sandbox is destroyed, or 0 if it never idles out. Null for a destroyed sandbox, or when it can't be read right now.</td>
+</tr>
+<tr>
     <td><CopyableCode code="domains" /></td>
     <td><code>array</code></td>
     <td>Railway-provided public HTTP domains whose routes have been published.</td>
 </tr>
 <tr>
-    <td><CopyableCode code="idle_timeout_minutes" /></td>
-    <td><code>integer</code></td>
-    <td>Minutes of inactivity before the sandbox is destroyed. 0 means it never idles out; null means unknown, including for a destroyed sandbox.</td>
+    <td><CopyableCode code="failure_reason" /></td>
+    <td><code>string</code></td>
+    <td>Why the sandbox failed. Null unless it failed; an image pull failure stays reported after the sandbox is destroyed. (IMAGE_BAD_IMAGE, IMAGE_FORBIDDEN, IMAGE_INVALID, IMAGE_NOT_FOUND, IMAGE_TOO_LARGE, IMAGE_UNAUTHORIZED, IMAGE_UNSUPPORTED, UNKNOWN)</td>
+</tr>
+<tr>
+    <td><CopyableCode code="image" /></td>
+    <td><code>string</code></td>
+    <td>The external registry image the sandbox booted from, as given at create (lowercased). Forks and checkpoint restores of it report null. Null for any other boot source.</td>
 </tr>
 <tr>
     <td><CopyableCode code="network_isolation" /></td>
@@ -83,14 +98,24 @@ One Sandbox row.
     <td> (ISOLATED, PRIVATE)</td>
 </tr>
 <tr>
+    <td><CopyableCode code="private_domain" /></td>
+    <td><code>string</code></td>
+    <td>Hostname on the environment's private network, e.g. &lt;name&gt;.railway.internal, reachable on any port from services in that environment. Null when the VM is isolated or its private endpoint isn't registered yet.</td>
+</tr>
+<tr>
     <td><CopyableCode code="region" /></td>
     <td><code>string</code></td>
     <td></td>
 </tr>
 <tr>
+    <td><CopyableCode code="sleep_after_idle_minutes" /></td>
+    <td><code>integer</code></td>
+    <td>Minutes of inactivity before the sandbox sleeps, or null if it never sleeps.</td>
+</tr>
+<tr>
     <td><CopyableCode code="status" /></td>
     <td><code>string</code></td>
-    <td> (CREATING, DESTROYED, DESTROYING, FAILED, RUNNING)</td>
+    <td> (CREATING, DESTROYED, DESTROYING, FAILED, RUNNING, SLEEPING)</td>
 </tr>
 </tbody>
 </table>
@@ -114,6 +139,11 @@ One row per Sandbox.
     <td></td>
 </tr>
 <tr>
+    <td><CopyableCode code="name" /></td>
+    <td><code>string</code></td>
+    <td>Unique among the environment's live sandboxes. Null when unnamed.</td>
+</tr>
+<tr>
     <td><CopyableCode code="environment_id" /></td>
     <td><code>string</code></td>
     <td></td>
@@ -124,14 +154,24 @@ One row per Sandbox.
     <td></td>
 </tr>
 <tr>
+    <td><CopyableCode code="destroy_after_idle_minutes" /></td>
+    <td><code>integer</code></td>
+    <td>Minutes of inactivity before the sandbox is destroyed, or 0 if it never idles out. Null for a destroyed sandbox, or when it can't be read right now.</td>
+</tr>
+<tr>
     <td><CopyableCode code="domains" /></td>
     <td><code>array</code></td>
     <td>Railway-provided public HTTP domains whose routes have been published.</td>
 </tr>
 <tr>
-    <td><CopyableCode code="idle_timeout_minutes" /></td>
-    <td><code>integer</code></td>
-    <td>Minutes of inactivity before the sandbox is destroyed. 0 means it never idles out; null means unknown, including for a destroyed sandbox.</td>
+    <td><CopyableCode code="failure_reason" /></td>
+    <td><code>string</code></td>
+    <td>Why the sandbox failed. Null unless it failed; an image pull failure stays reported after the sandbox is destroyed. (IMAGE_BAD_IMAGE, IMAGE_FORBIDDEN, IMAGE_INVALID, IMAGE_NOT_FOUND, IMAGE_TOO_LARGE, IMAGE_UNAUTHORIZED, IMAGE_UNSUPPORTED, UNKNOWN)</td>
+</tr>
+<tr>
+    <td><CopyableCode code="image" /></td>
+    <td><code>string</code></td>
+    <td>The external registry image the sandbox booted from, as given at create (lowercased). Forks and checkpoint restores of it report null. Null for any other boot source.</td>
 </tr>
 <tr>
     <td><CopyableCode code="network_isolation" /></td>
@@ -139,14 +179,24 @@ One row per Sandbox.
     <td> (ISOLATED, PRIVATE)</td>
 </tr>
 <tr>
+    <td><CopyableCode code="private_domain" /></td>
+    <td><code>string</code></td>
+    <td>Hostname on the environment's private network, e.g. &lt;name&gt;.railway.internal, reachable on any port from services in that environment. Null when the VM is isolated or its private endpoint isn't registered yet.</td>
+</tr>
+<tr>
     <td><CopyableCode code="region" /></td>
     <td><code>string</code></td>
     <td></td>
 </tr>
 <tr>
+    <td><CopyableCode code="sleep_after_idle_minutes" /></td>
+    <td><code>integer</code></td>
+    <td>Minutes of inactivity before the sandbox sleeps, or null if it never sleeps.</td>
+</tr>
+<tr>
     <td><CopyableCode code="status" /></td>
     <td><code>string</code></td>
-    <td> (CREATING, DESTROYED, DESTROYING, FAILED, RUNNING)</td>
+    <td> (CREATING, DESTROYED, DESTROYING, FAILED, RUNNING, SLEEPING)</td>
 </tr>
 </tbody>
 </table>
@@ -197,11 +247,11 @@ The following methods are available for this resource:
     <td>Destroy a sandbox. Backed by the Railway GraphQL mutation sandboxDestroy.</td>
 </tr>
 <tr>
-    <td><a href="#exec"><CopyableCode code="exec" /></a></td>
+    <td><a href="#fork"><CopyableCode code="fork" /></a></td>
     <td><CopyableCode code="exec" /></td>
-    <td><a href="#parameter-command"><code>command</code></a>, <a href="#parameter-environment_id"><code>environment_id</code></a>, <a href="#parameter-id"><code>id</code></a></td>
-    <td><a href="#parameter-timeout_sec"><code>timeout_sec</code></a></td>
-    <td>Execute a command inside a running sandbox. Backed by the Railway GraphQL mutation sandboxExec.</td>
+    <td><a href="#parameter-environment_id"><code>environment_id</code></a>, <a href="#parameter-sandbox_id"><code>sandbox_id</code></a></td>
+    <td><a href="#parameter-count"><code>count</code></a>, <a href="#parameter-destroy_after_idle_minutes"><code>destroy_after_idle_minutes</code></a>, <a href="#parameter-idempotency_key"><code>idempotency_key</code></a>, <a href="#parameter-name"><code>name</code></a>, <a href="#parameter-resources"><code>resources</code></a>, <a href="#parameter-sleep_after_idle_minutes"><code>sleep_after_idle_minutes</code></a></td>
+    <td>Copy a running sandbox count times from one moment: its disk is captured once and every copy boots from that capture. Nothing is saved, and the source keeps running. Returns once the copies exist; each reports its own status and failureReason. Backed by the Railway GraphQL mutation sandboxFork.</td>
 </tr>
 <tr>
     <td><a href="#heartbeat"><CopyableCode code="heartbeat" /></a></td>
@@ -241,15 +291,40 @@ Parameters can be passed in the `WHERE` clause of a query. Check the [Methods](#
     <td><code>boolean</code></td>
     <td>true = live sandboxes only (excludes destroyed; FAILED and transitional states are still included), false = destroyed only, omitted = all.</td>
 </tr>
-<tr id="parameter-command">
-    <td><CopyableCode code="command" /></td>
+<tr id="parameter-count">
+    <td><CopyableCode code="count" /></td>
     <td><code>string</code></td>
-    <td></td>
+    <td>How many copies, 1 to 10. Defaults to 1. Refused when the plan's running sandboxes have no room for them all. Integer passed as a string, for example '1'.</td>
 </tr>
-<tr id="parameter-timeout_sec">
-    <td><CopyableCode code="timeout_sec" /></td>
+<tr id="parameter-destroy_after_idle_minutes">
+    <td><CopyableCode code="destroy_after_idle_minutes" /></td>
+    <td><code>integer</code></td>
+    <td>Minutes of inactivity before the sandbox is destroyed. Any value &lt;= 0 means never idle out (plan-gated). Defaults to the plan's default idle timeout.</td>
+</tr>
+<tr id="parameter-idempotency_key">
+    <td><CopyableCode code="idempotency_key" /></td>
     <td><code>string</code></td>
-    <td>Integer passed as a string, for example '1'.</td>
+    <td>Retrying with the same key returns the same sandboxes and never forks again. The same key with a different request is refused with IDEMPOTENCY_CONFLICT. Kept for 24 hours.</td>
+</tr>
+<tr id="parameter-name">
+    <td><CopyableCode code="name" /></td>
+    <td><code>string</code></td>
+    <td>The sandbox's name: 1 to 63 letters, digits, dots, dashes or underscores, starting with a letter or digit. Unique among the environment's live sandboxes; a taken name is refused.</td>
+</tr>
+<tr id="parameter-resources">
+    <td><CopyableCode code="resources" /></td>
+    <td><code>object</code></td>
+    <td>Creation-time CPU and memory, including for forks and checkpoint restores. Each omitted or null field uses the workspace's sandbox default; explicit values must not exceed its independent VM maximum. JSON object of GraphQL type SandboxResourcesInput; keys keep the API's camelCase names.</td>
+</tr>
+<tr id="parameter-sandbox_id">
+    <td><CopyableCode code="sandbox_id" /></td>
+    <td><code>string</code></td>
+    <td>The running sandbox to fork, in this environment.</td>
+</tr>
+<tr id="parameter-sleep_after_idle_minutes">
+    <td><CopyableCode code="sleep_after_idle_minutes" /></td>
+    <td><code>integer</code></td>
+    <td>Minutes of inactivity before the sandbox sleeps until its next exec, SSH session or HTTP request. Must be less than destroyAfterIdleMinutes; omit to never sleep.</td>
 </tr>
 </tbody>
 </table>
@@ -270,12 +345,17 @@ Get a sandbox by id. Backed by the Railway GraphQL query sandbox.
 ```sql
 SELECT
 id,
+name,
 environment_id,
 created_at,
+destroy_after_idle_minutes,
 domains,
-idle_timeout_minutes,
+failure_reason,
+image,
 network_isolation,
+private_domain,
 region,
+sleep_after_idle_minutes,
 status
 FROM railway.agents.sandboxes
 WHERE environment_id = '{{ environment_id }}' -- required
@@ -290,12 +370,17 @@ List sandboxes in an environment, newest first. Passing first/after paginates; o
 ```sql
 SELECT
 id,
+name,
 environment_id,
 created_at,
+destroy_after_idle_minutes,
 domains,
-idle_timeout_minutes,
+failure_reason,
+image,
 network_isolation,
+private_domain,
 region,
+sleep_after_idle_minutes,
 status
 FROM railway.agents.sandboxes
 WHERE environment_id = '{{ environment_id }}' -- required
@@ -321,34 +406,49 @@ Create a sandbox in an environment. Backed by the Railway GraphQL mutation sandb
 
 ```sql
 INSERT INTO railway.agents.sandboxes (
+destroy_after_idle_minutes,
 environment_id,
-idle_timeout_minutes,
+image,
+name,
 network_isolation,
 public_domains,
 region,
+registry_credentials,
 resources,
+sleep_after_idle_minutes,
 source_sandbox_id,
 template,
+temp_volumes,
 variables
 )
 SELECT 
+{{ destroy_after_idle_minutes }},
 '{{ environment_id }}' /* required */,
-{{ idle_timeout_minutes }},
+'{{ image }}',
+'{{ name }}',
 '{{ network_isolation }}',
 '{{ public_domains }}',
 '{{ region }}',
+'{{ registry_credentials }}',
 '{{ resources }}',
+{{ sleep_after_idle_minutes }},
 '{{ source_sandbox_id }}',
 '{{ template }}',
+'{{ temp_volumes }}',
 '{{ variables }}'
 RETURNING
 id,
+name,
 environment_id,
 created_at,
+destroy_after_idle_minutes,
 domains,
-idle_timeout_minutes,
+failure_reason,
+image,
 network_isolation,
+private_domain,
 region,
+sleep_after_idle_minutes,
 status
 ;
 ```
@@ -358,12 +458,20 @@ status
 <CodeBlock language="yaml">{`# Description fields are for documentation purposes
 - name: sandboxes
   props:
-    - name: environment_id
-      value: "{{ environment_id }}"
-    - name: idle_timeout_minutes
-      value: {{ idle_timeout_minutes }}
+    - name: destroy_after_idle_minutes
+      value: {{ destroy_after_idle_minutes }}
       description: |
         Minutes of inactivity before the sandbox is destroyed. Any value <= 0 means never idle out (plan-gated). Defaults to the plan's default idle timeout.
+    - name: environment_id
+      value: "{{ environment_id }}"
+    - name: image
+      value: "{{ image }}"
+      description: |
+        Boot from an image in an external registry (e.g. python:3.12-slim). Mutually exclusive with template and sourceSandboxId.
+    - name: name
+      value: "{{ name }}"
+      description: |
+        The sandbox's name: 1 to 63 letters, digits, dots, dashes or underscores, starting with a letter or digit. Unique among the environment's live sandboxes; a taken name is refused.
     - name: network_isolation
       value: "{{ network_isolation }}"
       description: |
@@ -376,19 +484,31 @@ status
     - name: region
       value: "{{ region }}"
       description: |
-        Region to place the sandbox in (e.g. us-west2, us-east4-eqdc4a). Defaults to the platform default region when omitted.
+        Region to place the sandbox in (e.g. us-west2, us-east4-eqdc4a). Defaults to the workspace's preferred region when it can host sandboxes, else the platform default region.
+    - name: registry_credentials
+      value: "{{ registry_credentials }}"
+      description: |
+        Credentials to pull a private image. Only valid with image. JSON object of GraphQL type RegistryCredentialsInput; keys keep the API's camelCase names.
     - name: resources
       value: "{{ resources }}"
       description: |
         Creation-time CPU and memory, including for forks and checkpoint restores. Each omitted or null field uses the workspace's sandbox default; explicit values must not exceed its independent VM maximum. JSON object of GraphQL type SandboxResourcesInput; keys keep the API's camelCase names.
+    - name: sleep_after_idle_minutes
+      value: {{ sleep_after_idle_minutes }}
+      description: |
+        Minutes of inactivity before the sandbox sleeps until its next exec, SSH session or HTTP request. Must be less than destroyAfterIdleMinutes; omit to never sleep.
     - name: source_sandbox_id
       value: "{{ source_sandbox_id }}"
       description: |
-        Fork an existing running sandbox in this environment. Mutually exclusive with template.
+        Fork an existing running sandbox in this environment. Mutually exclusive with template and image.
     - name: template
       value: "{{ template }}"
       description: |
         JSON object of GraphQL type SandboxTemplateInput; keys keep the API's camelCase names.
+    - name: temp_volumes
+      value: "{{ temp_volumes }}"
+      description: |
+        Temporary RBS volumes to mount into the sandbox for its lifetime, in order. Supports up to 4 non-overlapping mounts; each specifies mountPath and either sizeMb (fresh volume) or forkOfVolumeId (an active durable VolumeInstance in this environment; all fork sources must be in the same zone in the sandbox's region). JSON array of objects of GraphQL type SandboxTempVolumeInput; keys keep the API's camelCase names.
     - name: variables
       value: "{{ variables }}"
       description: |
@@ -425,22 +545,26 @@ AND id = '{{ id }}' --required
 ## Lifecycle Methods
 
 <Tabs
-    defaultValue="exec"
+    defaultValue="fork"
     values={[
-        { label: 'exec', value: 'exec' },
+        { label: 'fork', value: 'fork' },
         { label: 'heartbeat', value: 'heartbeat' }
     ]}
 >
-<TabItem value="exec">
+<TabItem value="fork">
 
-Execute a command inside a running sandbox. Backed by the Railway GraphQL mutation sandboxExec.
+Copy a running sandbox count times from one moment: its disk is captured once and every copy boots from that capture. Nothing is saved, and the source keeps running. Returns once the copies exist; each reports its own status and failureReason. Backed by the Railway GraphQL mutation sandboxFork.
 
 ```sql
-EXEC railway.agents.sandboxes.exec 
-@command='{{ command }}', --required
+EXEC railway.agents.sandboxes.fork 
 @environment_id='{{ environment_id }}', --required
-@id='{{ id }}', --required
-@timeout_sec='{{ timeout_sec }}'
+@sandbox_id='{{ sandbox_id }}', --required
+@count='{{ count }}',
+@destroy_after_idle_minutes='{{ destroy_after_idle_minutes }}',
+@idempotency_key='{{ idempotency_key }}',
+@name='{{ name }}',
+@resources='{{ resources }}',
+@sleep_after_idle_minutes='{{ sleep_after_idle_minutes }}'
 ;
 ```
 </TabItem>

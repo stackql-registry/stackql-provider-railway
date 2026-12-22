@@ -137,6 +137,11 @@ One Customer row.
     <td>PlanLimitOverride object</td>
 </tr>
 <tr>
+    <td><CopyableCode code="previous_billing_period" /></td>
+    <td><code>object</code></td>
+    <td>The billing period before the current one. Null when there is none, such as during a trial or the first period of a subscription.</td>
+</tr>
+<tr>
     <td><CopyableCode code="remaining_usage_credit_balance" /></td>
     <td><code>number</code></td>
     <td></td>
@@ -316,6 +321,7 @@ is_trialing,
 is_usage_subscriber,
 is_withdrawing_to_credits,
 plan_limit_override,
+previous_billing_period,
 remaining_usage_credit_balance,
 spend_commitment,
 state,

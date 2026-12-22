@@ -93,6 +93,11 @@ One EnvironmentPatch row.
     <td></td>
 </tr>
 <tr>
+    <td><CopyableCode code="staging_lane" /></td>
+    <td><code>string</code></td>
+    <td>Whose staged changes these are: null for the environment's own, `agent:&lt;id&gt;` for a chat's.</td>
+</tr>
+<tr>
     <td><CopyableCode code="status" /></td>
     <td><code>string</code></td>
     <td> (APPLYING, COMMITTED, FAILED, STAGED)</td>
@@ -101,6 +106,11 @@ One EnvironmentPatch row.
     <td><CopyableCode code="updated_at" /></td>
     <td><code>string (date-time)</code></td>
     <td></td>
+</tr>
+<tr>
+    <td><CopyableCode code="variables_redacted" /></td>
+    <td><code>boolean</code></td>
+    <td>True when this patch is served from the long-term archive: variable names are kept, values are not.</td>
 </tr>
 </tbody>
 </table>
@@ -159,6 +169,11 @@ One row per EnvironmentPatch.
     <td></td>
 </tr>
 <tr>
+    <td><CopyableCode code="staging_lane" /></td>
+    <td><code>string</code></td>
+    <td>Whose staged changes these are: null for the environment's own, `agent:&lt;id&gt;` for a chat's.</td>
+</tr>
+<tr>
     <td><CopyableCode code="status" /></td>
     <td><code>string</code></td>
     <td> (APPLYING, COMMITTED, FAILED, STAGED)</td>
@@ -167,6 +182,11 @@ One row per EnvironmentPatch.
     <td><CopyableCode code="updated_at" /></td>
     <td><code>string (date-time)</code></td>
     <td></td>
+</tr>
+<tr>
+    <td><CopyableCode code="variables_redacted" /></td>
+    <td><code>boolean</code></td>
+    <td>True when this patch is served from the long-term archive: variable names are kept, values are not.</td>
 </tr>
 </tbody>
 </table>
@@ -192,7 +212,7 @@ The following methods are available for this resource:
     <td><a href="#get"><CopyableCode code="get" /></a></td>
     <td><CopyableCode code="select" /></td>
     <td><a href="#parameter-id"><code>id</code></a></td>
-    <td></td>
+    <td><a href="#parameter-environment_id"><code>environment_id</code></a></td>
     <td>Get a single environment patch by ID. Backed by the Railway GraphQL query environmentPatch.</td>
 </tr>
 <tr>
@@ -208,6 +228,13 @@ The following methods are available for this resource:
     <td><a href="#parameter-environment_id"><code>environment_id</code></a></td>
     <td><a href="#parameter-commit_message"><code>commit_message</code></a>, <a href="#parameter-patch"><code>patch</code></a>, <a href="#parameter-skip_deploys"><code>skip_deploys</code></a></td>
     <td>Commit the provided patch to the environment. Backed by the Railway GraphQL mutation environmentPatchCommit.</td>
+</tr>
+<tr>
+    <td><a href="#dismiss_failure"><CopyableCode code="dismiss_failure" /></a></td>
+    <td><CopyableCode code="exec" /></td>
+    <td><a href="#parameter-patch_id"><code>patch_id</code></a></td>
+    <td></td>
+    <td>Acknowledge a FAILED patch so it no longer shows as the environment's latest failure. The patch is left untouched. Backed by the Railway GraphQL mutation environmentPatchDismissFailure.</td>
 </tr>
 <tr>
     <td><a href="#restage"><CopyableCode code="restage" /></a></td>
@@ -241,6 +268,11 @@ Parameters can be passed in the `WHERE` clause of a query. Check the [Methods](#
     <td><CopyableCode code="id" /></td>
     <td><code>string</code></td>
     <td></td>
+</tr>
+<tr id="parameter-environment_id">
+    <td><CopyableCode code="environment_id" /></td>
+    <td><code>string</code></td>
+    <td>The patch's environment, when known. Speeds up lookups of archived patches.</td>
 </tr>
 <tr id="parameter-commit_message">
     <td><CopyableCode code="commit_message" /></td>
@@ -288,10 +320,13 @@ created_at,
 last_applied_error,
 message,
 patch,
+staging_lane,
 status,
-updated_at
+updated_at,
+variables_redacted
 FROM railway.environments.environment_patches
 WHERE id = '{{ id }}' -- required
+AND environment_id = '{{ environment_id }}'
 ;
 ```
 </TabItem>
@@ -309,8 +344,10 @@ created_at,
 last_applied_error,
 message,
 patch,
+staging_lane,
 status,
-updated_at
+updated_at,
+variables_redacted
 FROM railway.environments.environment_patches
 WHERE environment_id = '{{ environment_id }}' -- required
 ;
@@ -325,6 +362,7 @@ WHERE environment_id = '{{ environment_id }}' -- required
     defaultValue="commit"
     values={[
         { label: 'commit', value: 'commit' },
+        { label: 'dismiss_failure', value: 'dismiss_failure' },
         { label: 'restage', value: 'restage' }
     ]}
 >
@@ -338,6 +376,16 @@ EXEC railway.environments.environment_patches.commit
 @commit_message='{{ commit_message }}',
 @patch='{{ patch }}',
 @skip_deploys='{{ skip_deploys }}'
+;
+```
+</TabItem>
+<TabItem value="dismiss_failure">
+
+Acknowledge a FAILED patch so it no longer shows as the environment's latest failure. The patch is left untouched. Backed by the Railway GraphQL mutation environmentPatchDismissFailure.
+
+```sql
+EXEC railway.environments.environment_patches.dismiss_failure 
+@patch_id='{{ patch_id }}' --required
 ;
 ```
 </TabItem>

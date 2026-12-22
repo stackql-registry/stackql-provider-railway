@@ -139,6 +139,11 @@ One Template row.
     <td></td>
 </tr>
 <tr>
+    <td><CopyableCode code="is_outer_edge" /></td>
+    <td><code>boolean</code></td>
+    <td></td>
+</tr>
+<tr>
     <td><CopyableCode code="is_v2_template" /></td>
     <td><code>boolean</code></td>
     <td></td>
@@ -162,6 +167,11 @@ One Template row.
     <td><CopyableCode code="projects" /></td>
     <td><code>integer</code></td>
     <td></td>
+</tr>
+<tr>
+    <td><CopyableCode code="publishing_allowance" /></td>
+    <td><code>object</code></td>
+    <td>This template's workspace's publishing limits and usage. Null for anyone but the template's owner, and for a template with no workspace.</td>
 </tr>
 <tr>
     <td><CopyableCode code="readme" /></td>
@@ -310,6 +320,11 @@ One Template row.
     <td></td>
 </tr>
 <tr>
+    <td><CopyableCode code="is_outer_edge" /></td>
+    <td><code>boolean</code></td>
+    <td></td>
+</tr>
+<tr>
     <td><CopyableCode code="is_v2_template" /></td>
     <td><code>boolean</code></td>
     <td></td>
@@ -333,6 +348,11 @@ One Template row.
     <td><CopyableCode code="projects" /></td>
     <td><code>integer</code></td>
     <td></td>
+</tr>
+<tr>
+    <td><CopyableCode code="publishing_allowance" /></td>
+    <td><code>object</code></td>
+    <td>This template's workspace's publishing limits and usage. Null for anyone but the template's owner, and for a template with no workspace.</td>
 </tr>
 <tr>
     <td><CopyableCode code="readme" /></td>
@@ -481,6 +501,11 @@ One row per Template.
     <td></td>
 </tr>
 <tr>
+    <td><CopyableCode code="is_outer_edge" /></td>
+    <td><code>boolean</code></td>
+    <td></td>
+</tr>
+<tr>
     <td><CopyableCode code="is_v2_template" /></td>
     <td><code>boolean</code></td>
     <td></td>
@@ -504,6 +529,11 @@ One row per Template.
     <td><CopyableCode code="projects" /></td>
     <td><code>integer</code></td>
     <td></td>
+</tr>
+<tr>
+    <td><CopyableCode code="publishing_allowance" /></td>
+    <td><code>object</code></td>
+    <td>This template's workspace's publishing limits and usage. Null for anyone but the template's owner, and for a template with no workspace.</td>
 </tr>
 <tr>
     <td><CopyableCode code="readme" /></td>
@@ -609,7 +639,7 @@ The following methods are available for this resource:
     <td><a href="#deploy_v2"><CopyableCode code="deploy_v2" /></a></td>
     <td><CopyableCode code="exec" /></td>
     <td><a href="#parameter-serialized_config"><code>serialized_config</code></a>, <a href="#parameter-template_id"><code>template_id</code></a></td>
-    <td><a href="#parameter-environment_id"><code>environment_id</code></a>, <a href="#parameter-existing_root_service_id"><code>existing_root_service_id</code></a>, <a href="#parameter-project_id"><code>project_id</code></a>, <a href="#parameter-stage_only"><code>stage_only</code></a>, <a href="#parameter-workspace_id"><code>workspace_id</code></a></td>
+    <td><a href="#parameter-environment_id"><code>environment_id</code></a>, <a href="#parameter-existing_root_service_id"><code>existing_root_service_id</code></a>, <a href="#parameter-project_id"><code>project_id</code></a>, <a href="#parameter-stage_only"><code>stage_only</code></a>, <a href="#parameter-template_code"><code>template_code</code></a>, <a href="#parameter-workspace_id"><code>workspace_id</code></a></td>
     <td>Deploys a template using the serialized template config. Backed by the Railway GraphQL mutation templateDeployV2.</td>
 </tr>
 <tr>
@@ -728,7 +758,7 @@ Parameters can be passed in the `WHERE` clause of a query. Check the [Methods](#
 <tr id="parameter-existing_root_service_id">
     <td><CopyableCode code="existing_root_service_id" /></td>
     <td><code>string</code></td>
-    <td>Use an existing service as the cluster root instead of creating a new one. A live cluster edge is resolved to the root it fronts. Used for HA cluster conversion where an existing postgres becomes the primary.</td>
+    <td>An existing database service to convert. If you pass a cluster's proxy service, Railway uses the database behind it.</td>
 </tr>
 <tr id="parameter-group_id">
     <td><CopyableCode code="group_id" /></td>
@@ -788,7 +818,7 @@ Parameters can be passed in the `WHERE` clause of a query. Check the [Methods](#
 <tr id="parameter-template_code">
     <td><CopyableCode code="template_code" /></td>
     <td><code>string</code></td>
-    <td>The template code to revert (e.g., 'ha-postgres').</td>
+    <td>The template's share code. Required to deploy another workspace's unpublished template that ships a private repository.</td>
 </tr>
 <tr id="parameter-template_id">
     <td><CopyableCode code="template_id" /></td>
@@ -846,11 +876,13 @@ guides,
 health,
 image,
 is_approved,
+is_outer_edge,
 is_v2_template,
 is_verified,
 languages,
 maintainer,
 projects,
+publishing_allowance,
 readme,
 recent_projects,
 serialized_config,
@@ -891,11 +923,13 @@ guides,
 health,
 image,
 is_approved,
+is_outer_edge,
 is_v2_template,
 is_verified,
 languages,
 maintainer,
 projects,
+publishing_allowance,
 readme,
 recent_projects,
 serialized_config,
@@ -933,11 +967,13 @@ guides,
 health,
 image,
 is_approved,
+is_outer_edge,
 is_v2_template,
 is_verified,
 languages,
 maintainer,
 projects,
+publishing_allowance,
 readme,
 recent_projects,
 serialized_config,
@@ -1017,6 +1053,7 @@ EXEC railway.templates.templates.deploy_v2
 @existing_root_service_id='{{ existing_root_service_id }}',
 @project_id='{{ project_id }}',
 @stage_only='{{ stage_only }}',
+@template_code='{{ template_code }}',
 @workspace_id='{{ workspace_id }}'
 ;
 ```

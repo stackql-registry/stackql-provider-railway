@@ -40,7 +40,7 @@ The following fields are returned by `SELECT` queries:
 >
 <TabItem value="get">
 
-One PitrRestoreScratchEstimate row. Estimated destination-volume scratch a PITR restore to a target needs: the base backup's data plus every WAL segment replayed from that backup to the target (Postgres holds replayed WAL in pg_wal faster than restartpoints recycle it). A conservative over-estimate for a non-blocking pre-restore warning — not a gate.
+One PitrRestoreScratchEstimate row. Estimated disk space a point-in-time restore to a target needs, and whether it fits your plan's largest volume. A conservative estimate for the restore dialog's warning.
 
 <table>
 <thead>
@@ -106,7 +106,7 @@ The following methods are available for this resource:
     <td><CopyableCode code="select" /></td>
     <td><a href="#parameter-target_timestamp"><code>target_timestamp</code></a>, <a href="#parameter-volume_instance_id"><code>volume_instance_id</code></a></td>
     <td><a href="#parameter-source_repo_path"><code>source_repo_path</code></a></td>
-    <td>Estimated destination-volume scratch a PITR restore of this volume instance to a target would need, and whether it fits the workspace plan's max volume size. Read-only pre-check the restore dialog calls to warn before a restore that would fill the disk mid-replay; returns null when no estimate can be formed (non-pgBackRest source, incomplete archive creds, or a target before the earliest backup). Backed by the Railway GraphQL query volumeInstancePitrRestoreEstimate.</td>
+    <td>Estimated disk space a point-in-time restore to this target needs, and whether it fits your plan's largest volume. Returns null when no estimate is available. Backed by the Railway GraphQL query volumeInstancePitrRestoreEstimate.</td>
 </tr>
 </tbody>
 </table>
@@ -137,7 +137,7 @@ Parameters can be passed in the `WHERE` clause of a query. Check the [Methods](#
 <tr id="parameter-source_repo_path">
     <td><CopyableCode code="source_repo_path" /></td>
     <td><code>string</code></td>
-    <td>Multi-history picker's selected archive sub-prefix, matching the restore mutation's argument. Pass null for the source's current history.</td>
+    <td>One of the source's backup histories, as listed by the backup history picker. Pass null to use the source's current history.</td>
 </tr>
 </tbody>
 </table>
@@ -152,7 +152,7 @@ Parameters can be passed in the `WHERE` clause of a query. Check the [Methods](#
 >
 <TabItem value="get">
 
-Estimated destination-volume scratch a PITR restore of this volume instance to a target would need, and whether it fits the workspace plan's max volume size. Read-only pre-check the restore dialog calls to warn before a restore that would fill the disk mid-replay; returns null when no estimate can be formed (non-pgBackRest source, incomplete archive creds, or a target before the earliest backup). Backed by the Railway GraphQL query volumeInstancePitrRestoreEstimate.
+Estimated disk space a point-in-time restore to this target needs, and whether it fits your plan's largest volume. Returns null when no estimate is available. Backed by the Railway GraphQL query volumeInstancePitrRestoreEstimate.
 
 ```sql
 SELECT

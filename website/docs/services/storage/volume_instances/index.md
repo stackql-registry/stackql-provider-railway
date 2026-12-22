@@ -305,7 +305,7 @@ Parameters can be passed in the `WHERE` clause of a query. Check the [Methods](#
 <tr id="parameter-source_repo_path">
     <td><CopyableCode code="source_repo_path" /></td>
     <td><code>string</code></td>
-    <td>Opaque identifier for one archive history, from the multi-history picker when the source bucket holds more than one. It scopes both the restore-window pre-check and the restored fork's archive source, treating the selected history as frozen. Pass null to restore the source's current history.</td>
+    <td>One of the source's backup histories, as listed by the backup history picker. Pass null to use the source's current history.</td>
 </tr>
 <tr id="parameter-target_timestamp">
     <td><CopyableCode code="target_timestamp" /></td>

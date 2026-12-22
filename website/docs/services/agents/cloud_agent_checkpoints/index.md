@@ -65,6 +65,11 @@ One CloudAgentCheckpoint row. A checkpoint of a cloud agent's disk.
 <tr>
     <td><CopyableCode code="environment_id" /></td>
     <td><code>string</code></td>
+    <td>Set when the checkpoint boots only in this environment. Null boots anywhere in the project.</td>
+</tr>
+<tr>
+    <td><CopyableCode code="project_id" /></td>
+    <td><code>string</code></td>
     <td></td>
 </tr>
 <tr>
@@ -115,6 +120,11 @@ One row per CloudAgentCheckpoint. A checkpoint of a cloud agent's disk.
 </tr>
 <tr>
     <td><CopyableCode code="environment_id" /></td>
+    <td><code>string</code></td>
+    <td>Set when the checkpoint boots only in this environment. Null boots anywhere in the project.</td>
+</tr>
+<tr>
+    <td><CopyableCode code="project_id" /></td>
     <td><code>string</code></td>
     <td></td>
 </tr>
@@ -233,6 +243,7 @@ SELECT
 id,
 name,
 environment_id,
+project_id,
 created_at,
 failure_reason,
 region,
@@ -251,6 +262,7 @@ SELECT
 id,
 name,
 environment_id,
+project_id,
 created_at,
 failure_reason,
 region,
@@ -288,6 +300,7 @@ RETURNING
 id,
 name,
 environment_id,
+project_id,
 created_at,
 failure_reason,
 region,

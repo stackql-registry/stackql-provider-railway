@@ -126,7 +126,7 @@ The following methods are available for this resource:
     <td><CopyableCode code="select" /></td>
     <td><a href="#parameter-environment_id"><code>environment_id</code></a></td>
     <td><a href="#parameter-after_date"><code>after_date</code></a>, <a href="#parameter-after_limit"><code>after_limit</code></a>, <a href="#parameter-anchor_date"><code>anchor_date</code></a>, <a href="#parameter-before_date"><code>before_date</code></a>, <a href="#parameter-before_limit"><code>before_limit</code></a>, <a href="#parameter-deployment_instance_id"><code>deployment_instance_id</code></a>, <a href="#parameter-filter"><code>filter</code></a>, <a href="#parameter-service_id"><code>service_id</code></a></td>
-    <td>Fetch individual DNS query logs for an environment. Backed by the Railway GraphQL query dnsQueryLogs.</td>
+    <td>Fetch individual DNS query logs for an environment. Prefer `railqlQuery` (RailQL), which reads the same data with filtering, aggregation and paging: pass the environment's `environmentId` and a query such as `dns&#123;service=api&#125;`. See https:​//docs.railway.com/observability/railql. Backed by the Railway GraphQL query dnsQueryLogs.</td>
 </tr>
 </tbody>
 </table>
@@ -202,7 +202,7 @@ Parameters can be passed in the `WHERE` clause of a query. Check the [Methods](#
 >
 <TabItem value="list">
 
-Fetch individual DNS query logs for an environment. Backed by the Railway GraphQL query dnsQueryLogs.
+Fetch individual DNS query logs for an environment. Prefer `railqlQuery` (RailQL), which reads the same data with filtering, aggregation and paging: pass the environment's `environmentId` and a query such as `dns&#123;service=api&#125;`. See https://docs.railway.com/observability/railql. Backed by the Railway GraphQL query dnsQueryLogs.
 
 ```sql
 SELECT

@@ -61,6 +61,11 @@ One row per ObservabilityDashboard.
     <td><code>array</code></td>
     <td>List of ObservabilityDashboardItemInstance objects</td>
 </tr>
+<tr>
+    <td><CopyableCode code="revision" /></td>
+    <td><code>string</code></td>
+    <td>Changes with every write to the dashboard. Pass it to observabilityDashboardUpdate, which refuses a save based on an older one.</td>
+</tr>
 </tbody>
 </table>
 </TabItem>
@@ -103,11 +108,32 @@ The following methods are available for this resource:
     <td>Update an observability dashboard. Backed by the Railway GraphQL mutation observabilityDashboardUpdate.</td>
 </tr>
 <tr>
+    <td><a href="#create_monitor"><CopyableCode code="create_monitor" /></a></td>
+    <td><CopyableCode code="exec" /></td>
+    <td><a href="#parameter-dashboard_item_id"><code>dashboard_item_id</code></a>, <a href="#parameter-config"><code>config</code></a></td>
+    <td></td>
+    <td>Create an observability monitor for a dashboard item. Backed by the Railway GraphQL mutation observabilityDashboardMonitorCreate.</td>
+</tr>
+<tr>
+    <td><a href="#remove_monitor"><CopyableCode code="remove_monitor" /></a></td>
+    <td><CopyableCode code="exec" /></td>
+    <td><a href="#parameter-id"><code>id</code></a></td>
+    <td></td>
+    <td>Remove an observability monitor from a dashboard item. Backed by the Railway GraphQL mutation observabilityDashboardMonitorRemove.</td>
+</tr>
+<tr>
     <td><a href="#reset"><CopyableCode code="reset" /></a></td>
     <td><CopyableCode code="exec" /></td>
     <td><a href="#parameter-id"><code>id</code></a></td>
     <td></td>
     <td>Reset an observability dashboard to default dashboard items. Backed by the Railway GraphQL mutation observabilityDashboardReset.</td>
+</tr>
+<tr>
+    <td><a href="#update_monitor"><CopyableCode code="update_monitor" /></a></td>
+    <td><CopyableCode code="exec" /></td>
+    <td><a href="#parameter-id"><code>id</code></a>, <a href="#parameter-config"><code>config</code></a></td>
+    <td></td>
+    <td>Update an observability monitor for a dashboard item. Backed by the Railway GraphQL mutation observabilityDashboardMonitorUpdate.</td>
 </tr>
 </tbody>
 </table>
@@ -127,6 +153,16 @@ Parameters can be passed in the `WHERE` clause of a query. Check the [Methods](#
 <tbody>
 <tr id="parameter-environment_id">
     <td><CopyableCode code="environment_id" /></td>
+    <td><code>string</code></td>
+    <td></td>
+</tr>
+<tr id="parameter-config">
+    <td><CopyableCode code="config" /></td>
+    <td><code>object</code></td>
+    <td>JSON object of GraphQL type MonitorConfigInput; keys keep the API's camelCase names.</td>
+</tr>
+<tr id="parameter-dashboard_item_id">
+    <td><CopyableCode code="dashboard_item_id" /></td>
     <td><code>string</code></td>
     <td></td>
 </tr>
@@ -158,7 +194,8 @@ Get all observability dashboards for an environment. Backed by the Railway Graph
 ```sql
 SELECT
 id,
-items
+items,
+revision
 FROM railway.observability.observability_dashboards
 WHERE environment_id = '{{ environment_id }}' -- required
 ;
@@ -225,7 +262,7 @@ Update an observability dashboard. Backed by the Railway GraphQL mutation observ
 ```sql
 UPDATE railway.observability.observability_dashboards
 SET 
-
+revision = '{{ revision }}'
 WHERE 
 id = '{{ id }}' --required
 AND input = '{{ input }}' --required
@@ -239,11 +276,35 @@ result;
 ## Lifecycle Methods
 
 <Tabs
-    defaultValue="reset"
+    defaultValue="create_monitor"
     values={[
-        { label: 'reset', value: 'reset' }
+        { label: 'create_monitor', value: 'create_monitor' },
+        { label: 'remove_monitor', value: 'remove_monitor' },
+        { label: 'reset', value: 'reset' },
+        { label: 'update_monitor', value: 'update_monitor' }
     ]}
 >
+<TabItem value="create_monitor">
+
+Create an observability monitor for a dashboard item. Backed by the Railway GraphQL mutation observabilityDashboardMonitorCreate.
+
+```sql
+EXEC railway.observability.observability_dashboards.create_monitor 
+@dashboard_item_id='{{ dashboard_item_id }}', --required
+@config='{{ config }}' --required
+;
+```
+</TabItem>
+<TabItem value="remove_monitor">
+
+Remove an observability monitor from a dashboard item. Backed by the Railway GraphQL mutation observabilityDashboardMonitorRemove.
+
+```sql
+EXEC railway.observability.observability_dashboards.remove_monitor 
+@id='{{ id }}' --required
+;
+```
+</TabItem>
 <TabItem value="reset">
 
 Reset an observability dashboard to default dashboard items. Backed by the Railway GraphQL mutation observabilityDashboardReset.
@@ -251,6 +312,17 @@ Reset an observability dashboard to default dashboard items. Backed by the Railw
 ```sql
 EXEC railway.observability.observability_dashboards.reset 
 @id='{{ id }}' --required
+;
+```
+</TabItem>
+<TabItem value="update_monitor">
+
+Update an observability monitor for a dashboard item. Backed by the Railway GraphQL mutation observabilityDashboardMonitorUpdate.
+
+```sql
+EXEC railway.observability.observability_dashboards.update_monitor 
+@id='{{ id }}', --required
+@config='{{ config }}' --required
 ;
 ```
 </TabItem>

@@ -153,7 +153,7 @@ The following methods are available for this resource:
     <td><a href="#restore"><CopyableCode code="restore" /></a></td>
     <td><CopyableCode code="exec" /></td>
     <td><a href="#parameter-volume_instance_backup_id"><code>volume_instance_backup_id</code></a>, <a href="#parameter-volume_instance_id"><code>volume_instance_id</code></a></td>
-    <td><a href="#parameter-replica_service_ids"><code>replica_service_ids</code></a>, <a href="#parameter-wipe_service_ids"><code>wipe_service_ids</code></a></td>
+    <td><a href="#parameter-destination"><code>destination</code></a>, <a href="#parameter-replica_service_ids"><code>replica_service_ids</code></a>, <a href="#parameter-wipe_service_ids"><code>wipe_service_ids</code></a></td>
     <td>Restore a volume instance from a backup. Backed by the Railway GraphQL mutation volumeInstanceBackupRestore.</td>
 </tr>
 </tbody>
@@ -176,6 +176,11 @@ Parameters can be passed in the `WHERE` clause of a query. Check the [Methods](#
     <td><CopyableCode code="volume_instance_id" /></td>
     <td><code>string</code></td>
     <td>The id of the volume instance to list the backups of.</td>
+</tr>
+<tr id="parameter-destination">
+    <td><CopyableCode code="destination" /></td>
+    <td><code>string</code></td>
+    <td>Where the backup is restored. Defaults to IN_PLACE. (IN_PLACE, NEW_SERVICE)</td>
 </tr>
 <tr id="parameter-replica_service_ids">
     <td><CopyableCode code="replica_service_ids" /></td>
@@ -325,6 +330,7 @@ Restore a volume instance from a backup. Backed by the Railway GraphQL mutation 
 EXEC railway.storage.volume_instance_backups.restore 
 @volume_instance_backup_id='{{ volume_instance_backup_id }}', --required
 @volume_instance_id='{{ volume_instance_id }}', --required
+@destination='{{ destination }}',
 @replica_service_ids='{{ replica_service_ids }}',
 @wipe_service_ids='{{ wipe_service_ids }}'
 ;

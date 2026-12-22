@@ -57,9 +57,14 @@ One row per DeploymentDeploymentInstance.
     <td></td>
 </tr>
 <tr>
+    <td><CopyableCode code="region" /></td>
+    <td><code>string</code></td>
+    <td></td>
+</tr>
+<tr>
     <td><CopyableCode code="status" /></td>
     <td><code>string</code></td>
-    <td> (CRASHED, CREATED, EXITED, INITIALIZING, REMOVED, REMOVING, RESTARTING, RUNNING, SKIPPED, STOPPED)</td>
+    <td> (CRASHED, CREATED, EXITED, INITIALIZING, REMOVED, REMOVING, RESTARTING, RUNNING, SKIPPED, STOPPED, UNRESPONSIVE)</td>
 </tr>
 </tbody>
 </table>
@@ -127,6 +132,7 @@ Lists DeploymentDeploymentInstance objects of a Deployment. Backed by the Railwa
 ```sql
 SELECT
 id,
+region,
 status
 FROM railway.deployments.deployment_instances
 WHERE deployment_id = '{{ deployment_id }}' -- required

@@ -67,6 +67,11 @@ One row per TrustedDomain.
     <td></td>
 </tr>
 <tr>
+    <td><CopyableCode code="auto_join_enabled" /></td>
+    <td><code>boolean</code></td>
+    <td></td>
+</tr>
+<tr>
     <td><CopyableCode code="role" /></td>
     <td><code>string</code></td>
     <td></td>
@@ -123,9 +128,9 @@ The following methods are available for this resource:
 <tr>
     <td><a href="#update"><CopyableCode code="update" /></a></td>
     <td><CopyableCode code="update" /></td>
-    <td><a href="#parameter-id"><code>id</code></a>, <a href="#parameter-role"><code>role</code></a></td>
+    <td><a href="#parameter-id"><code>id</code></a></td>
     <td></td>
-    <td>Update the role of a trusted domain. Backed by the Railway GraphQL mutation trustedDomainUpdate.</td>
+    <td>Update the automatic joining policy for a workspace email domain. Backed by the Railway GraphQL mutation trustedDomainUpdate.</td>
 </tr>
 <tr>
     <td><a href="#delete"><CopyableCode code="delete" /></a></td>
@@ -139,7 +144,7 @@ The following methods are available for this resource:
     <td><CopyableCode code="exec" /></td>
     <td><a href="#parameter-id"><code>id</code></a></td>
     <td></td>
-    <td>Retrigger verification for a failed trusted domain. Backed by the Railway GraphQL mutation trustedDomainRetriggerVerification.</td>
+    <td>Check the DNS record for a workspace email domain. Backed by the Railway GraphQL mutation trustedDomainRetriggerVerification.</td>
 </tr>
 </tbody>
 </table>
@@ -197,6 +202,7 @@ SELECT
 id,
 workspace_id,
 domain_name,
+auto_join_enabled,
 role,
 status,
 verification_data,
@@ -236,6 +242,7 @@ RETURNING
 id,
 workspace_id,
 domain_name,
+auto_join_enabled,
 role,
 status,
 verification_data,
@@ -270,19 +277,20 @@ verification_type
 >
 <TabItem value="update">
 
-Update the role of a trusted domain. Backed by the Railway GraphQL mutation trustedDomainUpdate.
+Update the automatic joining policy for a workspace email domain. Backed by the Railway GraphQL mutation trustedDomainUpdate.
 
 ```sql
 UPDATE railway.workspaces.trusted_domains
 SET 
-
+auto_join_enabled = '{{ auto_join_enabled }}',
+role = '{{ role }}'
 WHERE 
 id = '{{ id }}' --required
-AND role = '{{ role }}' --required
 RETURNING
 id,
 workspace_id,
 domain_name,
+auto_join_enabled,
 role,
 status,
 verification_data,
@@ -324,7 +332,7 @@ id = '{{ id }}' --required
 >
 <TabItem value="retrigger_verification">
 
-Retrigger verification for a failed trusted domain. Backed by the Railway GraphQL mutation trustedDomainRetriggerVerification.
+Check the DNS record for a workspace email domain. Backed by the Railway GraphQL mutation trustedDomainRetriggerVerification.
 
 ```sql
 EXEC railway.workspaces.trusted_domains.retrigger_verification 

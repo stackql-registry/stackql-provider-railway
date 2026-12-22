@@ -171,7 +171,7 @@ check('DESCRIBE projects shows snake_case columns', ['id', 'name', 'created_at',
 check('DESCRIBE projects shows no camelCase column', cols.length > 0 && cols.every((c) => SNAKE.test(c)), cols.filter((c) => !SNAKE.test(c)).join(','));
 
 r = await sql(`DESCRIBE EXTENDED ${PROVIDER}.services.service_instances`);
-check('DESCRIBE service_instances shows build and deploy configuration columns', ['start_command', 'build_command', 'num_replicas', 'region', 'latest_deployment', 'healthcheck_path'].every((c) => names(r.rows).includes(c)), r.err || names(r.rows).join(','));
+check('DESCRIBE service_instances shows build and deploy configuration columns', ['start_command', 'build_command', 'restart_policy_type', 'region', 'latest_deployment', 'healthcheck_path'].every((c) => names(r.rows).includes(c)), r.err || names(r.rows).join(','));
 
 r = await sql(`DESCRIBE EXTENDED ${PROVIDER}.variables.variables`);
 check('DESCRIBE variables shows name and value', JSON.stringify(names(r.rows).sort()) === JSON.stringify(['name', 'value']), r.err || names(r.rows).join(','));

@@ -110,14 +110,14 @@ The following methods are available for this resource:
     <td><a href="#list"><CopyableCode code="list" /></a></td>
     <td><CopyableCode code="select" /></td>
     <td><a href="#parameter-bucket_id"><code>bucket_id</code></a>, <a href="#parameter-environment_id"><code>environment_id</code></a>, <a href="#parameter-project_id"><code>project_id</code></a></td>
-    <td></td>
+    <td><a href="#parameter-read_only"><code>read_only</code></a></td>
     <td>Get the S3-compatible credentials for a bucket. Backed by the Railway GraphQL query bucketS3Credentials.</td>
 </tr>
 <tr>
     <td><a href="#reset"><CopyableCode code="reset" /></a></td>
     <td><CopyableCode code="exec" /></td>
     <td><a href="#parameter-bucket_id"><code>bucket_id</code></a>, <a href="#parameter-environment_id"><code>environment_id</code></a>, <a href="#parameter-project_id"><code>project_id</code></a></td>
-    <td><a href="#parameter-redeploy_dependents"><code>redeploy_dependents</code></a></td>
+    <td><a href="#parameter-read_only"><code>read_only</code></a>, <a href="#parameter-redeploy_dependents"><code>redeploy_dependents</code></a></td>
     <td>Reset the credentials for a bucket in an environment. Backed by the Railway GraphQL mutation bucketCredentialsReset.</td>
 </tr>
 </tbody>
@@ -151,10 +151,15 @@ Parameters can be passed in the `WHERE` clause of a query. Check the [Methods](#
     <td><code>string</code></td>
     <td></td>
 </tr>
+<tr id="parameter-read_only">
+    <td><CopyableCode code="read_only" /></td>
+    <td><code>boolean</code></td>
+    <td>Get the bucket's read-only credentials instead: a second key that reads and lists objects and is refused every write and delete. The list is empty when the bucket has none; bucketCredentialsReset with readOnly creates them.</td>
+</tr>
 <tr id="parameter-redeploy_dependents">
     <td><CopyableCode code="redeploy_dependents" /></td>
     <td><code>string</code></td>
-    <td>Boolean passed as a string, for example 'true'.</td>
+    <td>Redeploy the services whose variables reference this bucket, so they start using the new credentials. Defaults to true, because a service keeps the revoked key until it is redeployed. Pass false to redeploy them yourself. Boolean passed as a string, for example 'true'.</td>
 </tr>
 </tbody>
 </table>
@@ -184,6 +189,7 @@ FROM railway.storage.bucket_s3_credentials
 WHERE bucket_id = '{{ bucket_id }}' -- required
 AND environment_id = '{{ environment_id }}' -- required
 AND project_id = '{{ project_id }}' -- required
+AND read_only = '{{ read_only }}'
 ;
 ```
 </TabItem>
@@ -207,6 +213,7 @@ EXEC railway.storage.bucket_s3_credentials.reset
 @bucket_id='{{ bucket_id }}', --required
 @environment_id='{{ environment_id }}', --required
 @project_id='{{ project_id }}', --required
+@read_only='{{ read_only }}',
 @redeploy_dependents='{{ redeploy_dependents }}'
 ;
 ```

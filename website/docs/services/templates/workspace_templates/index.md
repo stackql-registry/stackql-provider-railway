@@ -137,6 +137,11 @@ One row per Template.
     <td></td>
 </tr>
 <tr>
+    <td><CopyableCode code="is_outer_edge" /></td>
+    <td><code>boolean</code></td>
+    <td></td>
+</tr>
+<tr>
     <td><CopyableCode code="is_v2_template" /></td>
     <td><code>boolean</code></td>
     <td></td>
@@ -160,6 +165,11 @@ One row per Template.
     <td><CopyableCode code="projects" /></td>
     <td><code>integer</code></td>
     <td></td>
+</tr>
+<tr>
+    <td><CopyableCode code="publishing_allowance" /></td>
+    <td><code>object</code></td>
+    <td>This template's workspace's publishing limits and usage. Null for anyone but the template's owner, and for a template with no workspace.</td>
 </tr>
 <tr>
     <td><CopyableCode code="readme" /></td>
@@ -288,11 +298,13 @@ guides,
 health,
 image,
 is_approved,
+is_outer_edge,
 is_v2_template,
 is_verified,
 languages,
 maintainer,
 projects,
+publishing_allowance,
 readme,
 recent_projects,
 serialized_config,

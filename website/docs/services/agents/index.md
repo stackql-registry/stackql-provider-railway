@@ -18,7 +18,7 @@ agents service documentation.
 
 :::info[Service Summary]
 
-total resources: __9__  
+total resources: __11__  
 
 :::
 
@@ -27,11 +27,13 @@ total resources: __9__
 <div class="providerDocColumn">
 <a href="/services/agents/cloud_agent_checkpoints/">cloud_agent_checkpoints</a><br />
 <a href="/services/agents/cloud_agent_console_sessions/">cloud_agent_console_sessions</a><br />
+<a href="/services/agents/cloud_agent_output_names/">cloud_agent_output_names</a><br />
+<a href="/services/agents/cloud_agent_task_models/">cloud_agent_task_models</a><br />
 <a href="/services/agents/cloud_agent_task_results/">cloud_agent_task_results</a><br />
-<a href="/services/agents/cloud_agent_tasks/">cloud_agent_tasks</a><br />
-<a href="/services/agents/cloud_agents/">cloud_agents</a>
+<a href="/services/agents/cloud_agent_tasks/">cloud_agent_tasks</a>
 </div>
 <div class="providerDocColumn">
+<a href="/services/agents/cloud_agents/">cloud_agents</a><br />
 <a href="/services/agents/sandbox_checkpoints/">sandbox_checkpoints</a><br />
 <a href="/services/agents/sandbox_sessions/">sandbox_sessions</a><br />
 <a href="/services/agents/sandbox_template_builds/">sandbox_template_builds</a><br />

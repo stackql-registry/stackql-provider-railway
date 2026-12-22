@@ -101,7 +101,7 @@ The following methods are available for this resource:
     <td><CopyableCode code="select" /></td>
     <td><a href="#parameter-deployment_id"><code>deployment_id</code></a></td>
     <td><a href="#parameter-end_date"><code>end_date</code></a>, <a href="#parameter-filter"><code>filter</code></a>, <a href="#parameter-limit"><code>limit</code></a>, <a href="#parameter-start_date"><code>start_date</code></a></td>
-    <td>Fetch logs for a build. Backed by the Railway GraphQL query buildLogs. A SQL LIMIT is pushed down to the limit argument.</td>
+    <td>Fetch logs for a build. Prefer `railqlQuery` (RailQL), which reads the same data with filtering, aggregation and paging: pass the environment's `environmentId` and a query such as `build_logs&#123;deployment=&lt;id&gt;&#125;`. See https:​//docs.railway.com/observability/railql. Backed by the Railway GraphQL query buildLogs. A SQL LIMIT is pushed down to the limit argument.</td>
 </tr>
 </tbody>
 </table>
@@ -157,7 +157,7 @@ Parameters can be passed in the `WHERE` clause of a query. Check the [Methods](#
 >
 <TabItem value="list">
 
-Fetch logs for a build. Backed by the Railway GraphQL query buildLogs. A SQL LIMIT is pushed down to the limit argument.
+Fetch logs for a build. Prefer `railqlQuery` (RailQL), which reads the same data with filtering, aggregation and paging: pass the environment's `environmentId` and a query such as `build_logs&#123;deployment=&lt;id&gt;&#125;`. See https:​//docs.railway.com/observability/railql. Backed by the Railway GraphQL query buildLogs. A SQL LIMIT is pushed down to the limit argument.
 
 ```sql
 SELECT

@@ -73,7 +73,6 @@
   "skip": {
     "_comment": "kind.fieldName -> reason code. Reason codes are documented in NOTES.md.",
     "query.adminVolumeInstancesForVolume": "platform_admin_only",
-    "query.changelogBlockImage": "website_content",
     "query.devNewLandingTarget": "internal_development_surface",
     "query.sshSignupInfo": "interactive_auth_flow",
     "mutation.devNewLandingTargetClear": "internal_development_surface",
@@ -81,7 +80,12 @@
     "mutation.fairUseAgree": "legal_consent_flow",
     "mutation.userTermsUpdate": "legal_consent_flow",
     "mutation.sshSignupApprove": "interactive_auth_flow",
-    "query.projectToken": "project_token_auth_only"
+    "query.projectToken": "project_token_auth_only",
+    "query.changelogEntries": "website_content",
+    "query.changelogEntry": "website_content",
+    "query.loginSessionOrigin": "interactive_auth_flow",
+    "mutation.agentDashboardFeedbackCreate": "client_telemetry",
+    "mutation.cloudAgentExperienceReport": "client_telemetry"
   },
   "skipPatterns": [
     [
@@ -212,10 +216,6 @@
     "gitHubSshKeys": {
       "resource": "github_ssh_keys"
     },
-    "herokuApps": {
-      "resource": "heroku_apps",
-      "noun": "heroku"
-    },
     "me": {
       "resource": "current_user",
       "noun": "user"
@@ -240,6 +240,12 @@
     "projectsByIds": {
       "resource": "projects",
       "method": "list_by_ids"
+    },
+    "railqlSchema": {
+      "resource": "railql_schema"
+    },
+    "railqlValidate": {
+      "resource": "railql_validation"
     },
     "railwayDomainByName": {
       "resource": "railway_domains",
@@ -292,6 +298,9 @@
     "workspaceByCode": {
       "resource": "workspaces",
       "method": "get_by_code"
+    },
+    "xAgentClaimInfo": {
+      "resource": "x_agent_builds"
     }
   },
   "nested": {
@@ -331,6 +340,10 @@
     "project.buckets": {
       "resource": "buckets",
       "noun": "bucket"
+    },
+    "project.clearanceTokens": {
+      "resource": "clearance_tokens",
+      "noun": "clearanceToken"
     },
     "project.groups": {
       "resource": "project_groups",
@@ -403,6 +416,18 @@
       "resource": "pitr_ha_workflows",
       "method": "clear_progress"
     },
+    "cloudAgentScratchpadCreate": {
+      "resource": "cloud_agents",
+      "method": "create_scratchpad"
+    },
+    "cloudAgentScratchpadPromote": {
+      "resource": "cloud_agents",
+      "method": "promote_scratchpad"
+    },
+    "cloudAgentSessionRename": {
+      "resource": "cloud_agents",
+      "method": "rename_session"
+    },
     "cloudAgentTaskDispatch": {
       "resource": "cloud_agent_tasks",
       "method": "dispatch"
@@ -419,6 +444,14 @@
     "customerTogglePayoutsToCredits": {
       "resource": "customers",
       "method": "toggle_payouts_to_credits"
+    },
+    "databasePasswordReset": {
+      "resource": "service_instances",
+      "method": "reset_database_password"
+    },
+    "databaseReadOnlyPublicUrlAdd": {
+      "resource": "service_instances",
+      "method": "add_database_read_only_public_url"
     },
     "disablePitrForHaCluster": {
       "resource": "pitr_ha_clusters",
@@ -456,6 +489,10 @@
     "environmentApplyChangeSet": {
       "resource": "environment_change_sets",
       "method": "apply"
+    },
+    "environmentClearanceDefaultUpdate": {
+      "resource": "environments",
+      "method": "update_clearance_default"
     },
     "environmentConfigPlanCommentUpsert": {
       "resource": "environments",
@@ -500,13 +537,25 @@
       "resource": "service_instances",
       "method": "generate_shell_token"
     },
-    "herokuImportVariables": {
-      "resource": "heroku_apps",
-      "method": "import_variables"
-    },
     "notificationDeliveriesMarkAsRead": {
       "resource": "notification_deliveries",
       "method": "mark_as_read"
+    },
+    "observabilityDashboardMonitorCreate": {
+      "resource": "observability_dashboards",
+      "method": "create_monitor"
+    },
+    "observabilityDashboardMonitorRemove": {
+      "resource": "observability_dashboards",
+      "method": "remove_monitor"
+    },
+    "observabilityDashboardMonitorUpdate": {
+      "resource": "observability_dashboards",
+      "method": "update_monitor"
+    },
+    "projectClearanceDefaultUpdate": {
+      "resource": "projects",
+      "method": "update_clearance_default"
     },
     "projectFeatureFlagAdd": {
       "resource": "projects",
@@ -562,6 +611,10 @@
       "resource": "service_instances",
       "method": "clear_auto_update_snooze"
     },
+    "serviceInstanceClearanceUpdate": {
+      "resource": "service_instances",
+      "method": "update_clearance"
+    },
     "serviceInstanceVulnRemediationDismiss": {
       "resource": "service_instances",
       "method": "dismiss_vuln_remediation"
@@ -569,6 +622,10 @@
     "serviceInstanceVulnRemediationPatchNow": {
       "resource": "service_instances",
       "method": "patch_vuln_now"
+    },
+    "serviceKindUpdate": {
+      "resource": "services",
+      "method": "update_kind"
     },
     "setServiceUnderAttackMode": {
       "resource": "service_edge_configs",
@@ -699,6 +756,10 @@
     "workspaceUserRemove": {
       "resource": "workspace_members",
       "method": "remove"
+    },
+    "xAgentProjectClaim": {
+      "resource": "x_agent_builds",
+      "method": "claim"
     }
   }
 }

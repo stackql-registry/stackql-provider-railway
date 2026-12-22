@@ -91,7 +91,7 @@ The following methods are available for this resource:
     <td><CopyableCode code="select" /></td>
     <td><a href="#parameter-measurements"><code>measurements</code></a>, <a href="#parameter-start_date"><code>start_date</code></a></td>
     <td><a href="#parameter-averaging_window_seconds"><code>averaging_window_seconds</code></a>, <a href="#parameter-end_date"><code>end_date</code></a>, <a href="#parameter-environment_id"><code>environment_id</code></a>, <a href="#parameter-group_by"><code>group_by</code></a>, <a href="#parameter-include_deleted"><code>include_deleted</code></a>, <a href="#parameter-project_id"><code>project_id</code></a>, <a href="#parameter-sample_rate_seconds"><code>sample_rate_seconds</code></a>, <a href="#parameter-service_id"><code>service_id</code></a>, <a href="#parameter-volume_id"><code>volume_id</code></a>, <a href="#parameter-volume_instance_external_id"><code>volume_instance_external_id</code></a>, <a href="#parameter-workspace_id"><code>workspace_id</code></a></td>
-    <td>Get metrics for a project, environment, and service. Backed by the Railway GraphQL query metrics.</td>
+    <td>Get metrics for a project, environment, and service. Prefer `railqlQuery` (RailQL), which reads the same data with filtering, aggregation and paging: pass the environment's `environmentId` and a query such as `metric railway.cpu.time&#123;service=api&#125; | sum | rate`. See https:​//docs.railway.com/observability/railql. Backed by the Railway GraphQL query metrics.</td>
 </tr>
 </tbody>
 </table>
@@ -187,7 +187,7 @@ Parameters can be passed in the `WHERE` clause of a query. Check the [Methods](#
 >
 <TabItem value="list">
 
-Get metrics for a project, environment, and service. Backed by the Railway GraphQL query metrics.
+Get metrics for a project, environment, and service. Prefer `railqlQuery` (RailQL), which reads the same data with filtering, aggregation and paging: pass the environment's `environmentId` and a query such as `metric railway.cpu.time&#123;service=api&#125; | sum | rate`. See https://docs.railway.com/observability/railql. Backed by the Railway GraphQL query metrics.
 
 ```sql
 SELECT

@@ -1,15 +1,15 @@
 --- 
-title: integrations
+title: clearance_tokens
 hide_title: false
 hide_table_of_contents: false
 keywords:
-  - integrations
-  - integrations
+  - clearance_tokens
+  - projects
   - railway
   - infrastructure-as-code
   - configuration-as-data
   - cloud inventory
-description: "Query, deploy and manage the integrations resource in the railway integrations service using SQL"
+description: "Query, deploy and manage the clearance_tokens resource in the railway projects service using SQL"
 custom_edit_url: null
 image: /img/stackql-railway-provider-featured-image.png
 ---
@@ -19,13 +19,13 @@ import CodeBlock from '@theme/CodeBlock';
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 
-Creates, updates, deletes, gets or lists an <code>integrations</code> resource.
+Creates, updates, deletes, gets or lists a <code>clearance_tokens</code> resource.
 
 ## Overview
 <table><tbody>
-<tr><td><b>Name</b></td><td><CopyableCode code="integrations" /></td></tr>
+<tr><td><b>Name</b></td><td><CopyableCode code="clearance_tokens" /></td></tr>
 <tr><td><b>Type</b></td><td>Resource</td></tr>
-<tr><td><b>Id</b></td><td><CopyableCode code="railway.integrations.integrations" /></td></tr>
+<tr><td><b>Id</b></td><td><CopyableCode code="railway.projects.clearance_tokens" /></td></tr>
 </tbody></table>
 
 ## Fields
@@ -40,7 +40,7 @@ The following fields are returned by `SELECT` queries:
 >
 <TabItem value="list">
 
-One row per Integration.
+One row per ClearanceToken. A Railway Authentication machine token: gets non-human callers past the sign-in on a project's protected services. The token itself is only returned when it's created.
 
 <table>
 <thead>
@@ -62,13 +62,28 @@ One row per Integration.
     <td></td>
 </tr>
 <tr>
-    <td><CopyableCode code="project_id" /></td>
+    <td><CopyableCode code="environment_id" /></td>
+    <td><code>string</code></td>
+    <td>Null means every environment of the project.</td>
+</tr>
+<tr>
+    <td><CopyableCode code="environment_name" /></td>
     <td><code>string</code></td>
     <td></td>
 </tr>
 <tr>
-    <td><CopyableCode code="config" /></td>
+    <td><CopyableCode code="created_at" /></td>
+    <td><code>string (date-time)</code></td>
+    <td></td>
+</tr>
+<tr>
+    <td><CopyableCode code="creator" /></td>
     <td><code>object</code></td>
+    <td>ClearanceTokenCreator object</td>
+</tr>
+<tr>
+    <td><CopyableCode code="expires_at" /></td>
+    <td><code>string (date-time)</code></td>
     <td></td>
 </tr>
 </tbody>
@@ -96,28 +111,21 @@ The following methods are available for this resource:
     <td><CopyableCode code="select" /></td>
     <td><a href="#parameter-project_id"><code>project_id</code></a></td>
     <td></td>
-    <td>Get all integrations for a project. Backed by the Railway GraphQL query integrations.</td>
+    <td>The project's Railway Authentication tokens that still work (not revoked, not expired), newest first. Backed by the Railway GraphQL query project.clearanceTokens.</td>
 </tr>
 <tr>
     <td><a href="#create"><CopyableCode code="create" /></a></td>
     <td><CopyableCode code="insert" /></td>
-    <td><a href="#parameter-config"><code>config</code></a>, <a href="#parameter-name"><code>name</code></a>, <a href="#parameter-project_id"><code>project_id</code></a></td>
+    <td><a href="#parameter-name"><code>name</code></a>, <a href="#parameter-project_id"><code>project_id</code></a></td>
     <td></td>
-    <td>Create an integration for a project. Backed by the Railway GraphQL mutation integrationCreate.</td>
+    <td>Creates a Railway Authentication token for a project's protected services and returns it once. Requires a workspace admin and the workspace's Railway Authentication entitlement. Backed by the Railway GraphQL mutation clearanceTokenCreate.</td>
 </tr>
 <tr>
-    <td><a href="#update"><CopyableCode code="update" /></a></td>
-    <td><CopyableCode code="update" /></td>
-    <td><a href="#parameter-id"><code>id</code></a>, <a href="#parameter-config"><code>config</code></a>, <a href="#parameter-name"><code>name</code></a>, <a href="#parameter-project_id"><code>project_id</code></a></td>
-    <td></td>
-    <td>Update an integration for a project. Backed by the Railway GraphQL mutation integrationUpdate.</td>
-</tr>
-<tr>
-    <td><a href="#delete"><CopyableCode code="delete" /></a></td>
-    <td><CopyableCode code="delete" /></td>
+    <td><a href="#revoke"><CopyableCode code="revoke" /></a></td>
+    <td><CopyableCode code="exec" /></td>
     <td><a href="#parameter-id"><code>id</code></a></td>
     <td></td>
-    <td>Delete an integration for a project. Backed by the Railway GraphQL mutation integrationDelete.</td>
+    <td>Revokes a Railway Authentication token. Requires a workspace admin; works without the entitlement. Revoking a revoked token succeeds. Backed by the Railway GraphQL mutation clearanceTokenRevoke.</td>
 </tr>
 </tbody>
 </table>
@@ -138,11 +146,6 @@ Parameters can be passed in the `WHERE` clause of a query. Check the [Methods](#
 <tr id="parameter-project_id">
     <td><CopyableCode code="project_id" /></td>
     <td><code>string</code></td>
-    <td></td>
-</tr>
-<tr id="parameter-config">
-    <td><CopyableCode code="config" /></td>
-    <td><code>object</code></td>
     <td></td>
 </tr>
 <tr id="parameter-id">
@@ -168,15 +171,18 @@ Parameters can be passed in the `WHERE` clause of a query. Check the [Methods](#
 >
 <TabItem value="list">
 
-Get all integrations for a project. Backed by the Railway GraphQL query integrations.
+The project's Railway Authentication tokens that still work (not revoked, not expired), newest first. Backed by the Railway GraphQL query project.clearanceTokens.
 
 ```sql
 SELECT
 id,
 name,
-project_id,
-config
-FROM railway.integrations.integrations
+environment_id,
+environment_name,
+created_at,
+creator,
+expires_at
+FROM railway.projects.clearance_tokens
 WHERE project_id = '{{ project_id }}' -- required
 ;
 ```
@@ -195,37 +201,39 @@ WHERE project_id = '{{ project_id }}' -- required
 >
 <TabItem value="create">
 
-Create an integration for a project. Backed by the Railway GraphQL mutation integrationCreate.
+Creates a Railway Authentication token for a project's protected services and returns it once. Requires a workspace admin and the workspace's Railway Authentication entitlement. Backed by the Railway GraphQL mutation clearanceTokenCreate.
 
 ```sql
-INSERT INTO railway.integrations.integrations (
-config,
-integration_auth_id,
+INSERT INTO railway.projects.clearance_tokens (
+environment_id,
+expires_in_days,
 name,
 project_id
 )
 SELECT 
-'{{ config }}' /* required */,
-'{{ integration_auth_id }}',
+'{{ environment_id }}',
+{{ expires_in_days }},
 '{{ name }}' /* required */,
 '{{ project_id }}' /* required */
 RETURNING
-id,
-name,
-project_id,
-config
+clearance_token,
+token
 ;
 ```
 </TabItem>
 <TabItem value="manifest">
 
 <CodeBlock language="yaml">{`# Description fields are for documentation purposes
-- name: integrations
+- name: clearance_tokens
   props:
-    - name: config
-      value: "{{ config }}"
-    - name: integration_auth_id
-      value: "{{ integration_auth_id }}"
+    - name: environment_id
+      value: "{{ environment_id }}"
+      description: |
+        Limit the token to one persistent environment. Omit for every environment, including PR environments made later.
+    - name: expires_in_days
+      value: {{ expires_in_days }}
+      description: |
+        Days until the token expires: 1 to 365, default 90.
     - name: name
       value: "{{ name }}"
     - name: project_id
@@ -236,53 +244,21 @@ config
 </Tabs>
 
 
-## `UPDATE` examples
+## Lifecycle Methods
 
 <Tabs
-    defaultValue="update"
+    defaultValue="revoke"
     values={[
-        { label: 'update', value: 'update' }
+        { label: 'revoke', value: 'revoke' }
     ]}
 >
-<TabItem value="update">
+<TabItem value="revoke">
 
-Update an integration for a project. Backed by the Railway GraphQL mutation integrationUpdate.
-
-```sql
-UPDATE railway.integrations.integrations
-SET 
-integration_auth_id = '{{ integration_auth_id }}'
-WHERE 
-id = '{{ id }}' --required
-AND config = '{{ config }}' --required
-AND name = '{{ name }}' --required
-AND project_id = '{{ project_id }}' --required
-RETURNING
-id,
-name,
-project_id,
-config;
-```
-</TabItem>
-</Tabs>
-
-
-## `DELETE` examples
-
-<Tabs
-    defaultValue="delete"
-    values={[
-        { label: 'delete', value: 'delete' }
-    ]}
->
-<TabItem value="delete">
-
-Delete an integration for a project. Backed by the Railway GraphQL mutation integrationDelete.
+Revokes a Railway Authentication token. Requires a workspace admin; works without the entitlement. Revoking a revoked token succeeds. Backed by the Railway GraphQL mutation clearanceTokenRevoke.
 
 ```sql
-DELETE FROM railway.integrations.integrations
-WHERE 
-id = '{{ id }}' --required
+EXEC railway.projects.clearance_tokens.revoke 
+@id='{{ id }}' --required
 ;
 ```
 </TabItem>

@@ -18,13 +18,14 @@ projects service documentation.
 
 :::info[Service Summary]
 
-total resources: __13__  
+total resources: __15__  
 
 :::
 
 ## Resources
 <div class="row">
 <div class="providerDocColumn">
+<a href="/services/projects/clearance_tokens/">clearance_tokens</a><br />
 <a href="/services/projects/invite_codes/">invite_codes</a><br />
 <a href="/services/projects/project_compliance/">project_compliance</a><br />
 <a href="/services/projects/project_favorites/">project_favorites</a><br />
@@ -39,6 +40,7 @@ total resources: __13__
 <a href="/services/projects/project_tokens/">project_tokens</a><br />
 <a href="/services/projects/project_workspace_members/">project_workspace_members</a><br />
 <a href="/services/projects/projects/">projects</a><br />
-<a href="/services/projects/resource_access/">resource_access</a>
+<a href="/services/projects/resource_access/">resource_access</a><br />
+<a href="/services/projects/x_agent_builds/">x_agent_builds</a>
 </div>
 </div>

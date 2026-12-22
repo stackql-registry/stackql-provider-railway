@@ -89,6 +89,16 @@ One Project row.
     <td></td>
 </tr>
 <tr>
+    <td><CopyableCode code="clearance_default_for_new_environments" /></td>
+    <td><code>boolean</code></td>
+    <td>Whether environments created from now on start with Railway Authentication protecting services that have no setting of their own. Existing environments keep their own default.</td>
+</tr>
+<tr>
+    <td><CopyableCode code="clearance_tokens" /></td>
+    <td><code>array</code></td>
+    <td>The project's Railway Authentication tokens that still work (not revoked, not expired), newest first.</td>
+</tr>
+<tr>
     <td><CopyableCode code="created_at" /></td>
     <td><code>string (date-time)</code></td>
     <td></td>
@@ -124,6 +134,11 @@ One Project row.
     <td></td>
 </tr>
 <tr>
+    <td><CopyableCode code="is_scratchpad" /></td>
+    <td><code>boolean</code></td>
+    <td></td>
+</tr>
+<tr>
     <td><CopyableCode code="is_temp_project" /></td>
     <td><code>boolean</code></td>
     <td></td>
@@ -142,16 +157,6 @@ One Project row.
     <td><CopyableCode code="subscription_type" /></td>
     <td><code>string</code></td>
     <td> (free, hobby, pro, trial)</td>
-</tr>
-<tr>
-    <td><CopyableCode code="tracing_enabled" /></td>
-    <td><code>boolean</code></td>
-    <td>Whether the project's services are traced by default. A service can override it with its own tracingEnabled.</td>
-</tr>
-<tr>
-    <td><CopyableCode code="tracing_sample_rate" /></td>
-    <td><code>number</code></td>
-    <td>Fraction of client-facing requests the edge traces, 0..1. Null uses Railway's default.</td>
 </tr>
 <tr>
     <td><CopyableCode code="updated_at" /></td>
@@ -215,6 +220,16 @@ One row per Project.
     <td></td>
 </tr>
 <tr>
+    <td><CopyableCode code="clearance_default_for_new_environments" /></td>
+    <td><code>boolean</code></td>
+    <td>Whether environments created from now on start with Railway Authentication protecting services that have no setting of their own. Existing environments keep their own default.</td>
+</tr>
+<tr>
+    <td><CopyableCode code="clearance_tokens" /></td>
+    <td><code>array</code></td>
+    <td>The project's Railway Authentication tokens that still work (not revoked, not expired), newest first.</td>
+</tr>
+<tr>
     <td><CopyableCode code="created_at" /></td>
     <td><code>string (date-time)</code></td>
     <td></td>
@@ -250,6 +265,11 @@ One row per Project.
     <td></td>
 </tr>
 <tr>
+    <td><CopyableCode code="is_scratchpad" /></td>
+    <td><code>boolean</code></td>
+    <td></td>
+</tr>
+<tr>
     <td><CopyableCode code="is_temp_project" /></td>
     <td><code>boolean</code></td>
     <td></td>
@@ -268,16 +288,6 @@ One row per Project.
     <td><CopyableCode code="subscription_type" /></td>
     <td><code>string</code></td>
     <td> (free, hobby, pro, trial)</td>
-</tr>
-<tr>
-    <td><CopyableCode code="tracing_enabled" /></td>
-    <td><code>boolean</code></td>
-    <td>Whether the project's services are traced by default. A service can override it with its own tracingEnabled.</td>
-</tr>
-<tr>
-    <td><CopyableCode code="tracing_sample_rate" /></td>
-    <td><code>number</code></td>
-    <td>Fraction of client-facing requests the edge traces, 0..1. Null uses Railway's default.</td>
 </tr>
 <tr>
     <td><CopyableCode code="updated_at" /></td>
@@ -341,6 +351,16 @@ One row per Project.
     <td></td>
 </tr>
 <tr>
+    <td><CopyableCode code="clearance_default_for_new_environments" /></td>
+    <td><code>boolean</code></td>
+    <td>Whether environments created from now on start with Railway Authentication protecting services that have no setting of their own. Existing environments keep their own default.</td>
+</tr>
+<tr>
+    <td><CopyableCode code="clearance_tokens" /></td>
+    <td><code>array</code></td>
+    <td>The project's Railway Authentication tokens that still work (not revoked, not expired), newest first.</td>
+</tr>
+<tr>
     <td><CopyableCode code="created_at" /></td>
     <td><code>string (date-time)</code></td>
     <td></td>
@@ -376,6 +396,11 @@ One row per Project.
     <td></td>
 </tr>
 <tr>
+    <td><CopyableCode code="is_scratchpad" /></td>
+    <td><code>boolean</code></td>
+    <td></td>
+</tr>
+<tr>
     <td><CopyableCode code="is_temp_project" /></td>
     <td><code>boolean</code></td>
     <td></td>
@@ -394,16 +419,6 @@ One row per Project.
     <td><CopyableCode code="subscription_type" /></td>
     <td><code>string</code></td>
     <td> (free, hobby, pro, trial)</td>
-</tr>
-<tr>
-    <td><CopyableCode code="tracing_enabled" /></td>
-    <td><code>boolean</code></td>
-    <td>Whether the project's services are traced by default. A service can override it with its own tracingEnabled.</td>
-</tr>
-<tr>
-    <td><CopyableCode code="tracing_sample_rate" /></td>
-    <td><code>number</code></td>
-    <td>Fraction of client-facing requests the edge traces, 0..1. Null uses Railway's default.</td>
 </tr>
 <tr>
     <td><CopyableCode code="updated_at" /></td>
@@ -475,7 +490,7 @@ The following methods are available for this resource:
     <td><CopyableCode code="delete" /></td>
     <td><a href="#parameter-id"><code>id</code></a></td>
     <td></td>
-    <td>Deletes a project. Backed by the Railway GraphQL mutation projectDelete.</td>
+    <td>Deletes a project immediately, with no way to undo. Prefer projectScheduleDelete, which can be cancelled during a 48 hour grace period. Backed by the Railway GraphQL mutation projectDelete.</td>
 </tr>
 <tr>
     <td><a href="#add_feature_flag"><CopyableCode code="add_feature_flag" /></a></td>
@@ -490,13 +505,6 @@ The following methods are available for this resource:
     <td><a href="#parameter-id"><code>id</code></a>, <a href="#parameter-workspace_id"><code>workspace_id</code></a></td>
     <td></td>
     <td>Claims a project. Backed by the Railway GraphQL mutation projectClaim.</td>
-</tr>
-<tr>
-    <td><a href="#invite_user"><CopyableCode code="invite_user" /></a></td>
-    <td><CopyableCode code="exec" /></td>
-    <td><a href="#parameter-id"><code>id</code></a>, <a href="#parameter-email"><code>email</code></a>, <a href="#parameter-link"><code>link</code></a></td>
-    <td></td>
-    <td>Invite a user by email to a project. Backed by the Railway GraphQL mutation projectInviteUser.</td>
 </tr>
 <tr>
     <td><a href="#leave"><CopyableCode code="leave" /></a></td>
@@ -561,6 +569,13 @@ The following methods are available for this resource:
     <td></td>
     <td>Initiate the transfer of project ownership. Backed by the Railway GraphQL mutation projectTransferInitiate.</td>
 </tr>
+<tr>
+    <td><a href="#update_clearance_default"><CopyableCode code="update_clearance_default" /></a></td>
+    <td><CopyableCode code="exec" /></td>
+    <td><a href="#parameter-enabled"><code>enabled</code></a>, <a href="#parameter-project_id"><code>project_id</code></a></td>
+    <td></td>
+    <td>Sets whether environments created from now on start with Railway Authentication protecting services that have no setting of their own. Existing environments are unchanged. Requires a workspace admin; turning it on also requires the workspace's Railway Authentication entitlement. Backed by the Railway GraphQL mutation projectClearanceDefaultUpdate.</td>
+</tr>
 </tbody>
 </table>
 
@@ -617,20 +632,15 @@ Parameters can be passed in the `WHERE` clause of a query. Check the [Methods](#
     <td><code>string</code></td>
     <td></td>
 </tr>
-<tr id="parameter-email">
-    <td><CopyableCode code="email" /></td>
+<tr id="parameter-enabled">
+    <td><CopyableCode code="enabled" /></td>
     <td><code>string</code></td>
-    <td></td>
+    <td>Boolean passed as a string, for example 'true'.</td>
 </tr>
 <tr id="parameter-flag">
     <td><CopyableCode code="flag" /></td>
     <td><code>string</code></td>
-    <td>(PLACEHOLDER, RBS_VOLUMES)</td>
-</tr>
-<tr id="parameter-link">
-    <td><CopyableCode code="link" /></td>
-    <td><code>string</code></td>
-    <td></td>
+    <td>(BUCKET_FORKS, INBOUND_HOOKS, LEGACY_CONFIG_AS_CODE, OTEL_METRICS, PLACEHOLDER, RBS_VOLUMES, TRACING_AUTO_INSTRUMENTATION, VERIFIERS, VM_CONFORMANCE_PROJECT)</td>
 </tr>
 <tr id="parameter-member_id">
     <td><CopyableCode code="member_id" /></td>
@@ -673,6 +683,8 @@ primary_environment_id,
 workspace_id,
 base_environment,
 bot_pr_environments,
+clearance_default_for_new_environments,
+clearance_tokens,
 created_at,
 deleted_at,
 description,
@@ -680,12 +692,11 @@ expired_at,
 feature_flags,
 focused_pr_environments,
 is_public,
+is_scratchpad,
 is_temp_project,
 pr_deploys,
 subscription_plan_limit,
 subscription_type,
-tracing_enabled,
-tracing_sample_rate,
 updated_at,
 viewer_role
 FROM railway.projects.projects
@@ -706,6 +717,8 @@ primary_environment_id,
 workspace_id,
 base_environment,
 bot_pr_environments,
+clearance_default_for_new_environments,
+clearance_tokens,
 created_at,
 deleted_at,
 description,
@@ -713,12 +726,11 @@ expired_at,
 feature_flags,
 focused_pr_environments,
 is_public,
+is_scratchpad,
 is_temp_project,
 pr_deploys,
 subscription_plan_limit,
 subscription_type,
-tracing_enabled,
-tracing_sample_rate,
 updated_at,
 viewer_role
 FROM railway.projects.projects
@@ -739,6 +751,8 @@ primary_environment_id,
 workspace_id,
 base_environment,
 bot_pr_environments,
+clearance_default_for_new_environments,
+clearance_tokens,
 created_at,
 deleted_at,
 description,
@@ -746,12 +760,11 @@ expired_at,
 feature_flags,
 focused_pr_environments,
 is_public,
+is_scratchpad,
 is_temp_project,
 pr_deploys,
 subscription_plan_limit,
 subscription_type,
-tracing_enabled,
-tracing_sample_rate,
 updated_at,
 viewer_role
 FROM railway.projects.projects
@@ -808,6 +821,8 @@ primary_environment_id,
 workspace_id,
 base_environment,
 bot_pr_environments,
+clearance_default_for_new_environments,
+clearance_tokens,
 created_at,
 deleted_at,
 description,
@@ -815,12 +830,11 @@ expired_at,
 feature_flags,
 focused_pr_environments,
 is_public,
+is_scratchpad,
 is_temp_project,
 pr_deploys,
 subscription_plan_limit,
 subscription_type,
-tracing_enabled,
-tracing_sample_rate,
 updated_at,
 viewer_role
 ;
@@ -879,9 +893,7 @@ description = '{{ description }}',
 focused_pr_environments = '{{ focused_pr_environments }}',
 is_public = '{{ is_public }}',
 name = '{{ name }}',
-pr_deploys = '{{ pr_deploys }}',
-tracing_enabled = '{{ tracing_enabled }}',
-tracing_sample_rate = '{{ tracing_sample_rate }}'
+pr_deploys = '{{ pr_deploys }}'
 WHERE 
 id = '{{ id }}' --required
 RETURNING
@@ -892,6 +904,8 @@ primary_environment_id,
 workspace_id,
 base_environment,
 bot_pr_environments,
+clearance_default_for_new_environments,
+clearance_tokens,
 created_at,
 deleted_at,
 description,
@@ -899,12 +913,11 @@ expired_at,
 feature_flags,
 focused_pr_environments,
 is_public,
+is_scratchpad,
 is_temp_project,
 pr_deploys,
 subscription_plan_limit,
 subscription_type,
-tracing_enabled,
-tracing_sample_rate,
 updated_at,
 viewer_role;
 ```
@@ -922,7 +935,7 @@ viewer_role;
 >
 <TabItem value="delete">
 
-Deletes a project. Backed by the Railway GraphQL mutation projectDelete.
+Deletes a project immediately, with no way to undo. Prefer projectScheduleDelete, which can be cancelled during a 48 hour grace period. Backed by the Railway GraphQL mutation projectDelete.
 
 ```sql
 DELETE FROM railway.projects.projects
@@ -941,7 +954,6 @@ id = '{{ id }}' --required
     values={[
         { label: 'add_feature_flag', value: 'add_feature_flag' },
         { label: 'claim', value: 'claim' },
-        { label: 'invite_user', value: 'invite_user' },
         { label: 'leave', value: 'leave' },
         { label: 'override_base_environment', value: 'override_base_environment' },
         { label: 'remove_feature_flag', value: 'remove_feature_flag' },
@@ -950,7 +962,8 @@ id = '{{ id }}' --required
         { label: 'schedule_delete_force', value: 'schedule_delete_force' },
         { label: 'transfer', value: 'transfer' },
         { label: 'transfer_confirm', value: 'transfer_confirm' },
-        { label: 'transfer_initiate', value: 'transfer_initiate' }
+        { label: 'transfer_initiate', value: 'transfer_initiate' },
+        { label: 'update_clearance_default', value: 'update_clearance_default' }
     ]}
 >
 <TabItem value="add_feature_flag">
@@ -972,18 +985,6 @@ Claims a project. Backed by the Railway GraphQL mutation projectClaim.
 EXEC railway.projects.projects.claim 
 @id='{{ id }}', --required
 @workspace_id='{{ workspace_id }}' --required
-;
-```
-</TabItem>
-<TabItem value="invite_user">
-
-Invite a user by email to a project. Backed by the Railway GraphQL mutation projectInviteUser.
-
-```sql
-EXEC railway.projects.projects.invite_user 
-@id='{{ id }}', --required
-@email='{{ email }}', --required
-@link='{{ link }}' --required
 ;
 ```
 </TabItem>
@@ -1079,6 +1080,17 @@ Initiate the transfer of project ownership. Backed by the Railway GraphQL mutati
 ```sql
 EXEC railway.projects.projects.transfer_initiate 
 @member_id='{{ member_id }}', --required
+@project_id='{{ project_id }}' --required
+;
+```
+</TabItem>
+<TabItem value="update_clearance_default">
+
+Sets whether environments created from now on start with Railway Authentication protecting services that have no setting of their own. Existing environments are unchanged. Requires a workspace admin; turning it on also requires the workspace's Railway Authentication entitlement. Backed by the Railway GraphQL mutation projectClearanceDefaultUpdate.
+
+```sql
+EXEC railway.projects.projects.update_clearance_default 
+@enabled='{{ enabled }}', --required
 @project_id='{{ project_id }}' --required
 ;
 ```

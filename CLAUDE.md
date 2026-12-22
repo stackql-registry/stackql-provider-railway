@@ -50,7 +50,7 @@ bin/                       fetch-schema.sh, start/stop/server-status.sh, test-me
 ## Conventions
 
 - **Naming is mechanical, decisions are configuration.** Railway names mutations `<noun><Verb>`; the walk matches the longest known noun and the remainder is the method. `create` / `add` / `upsert` / `attach` -> INSERT, `update` / `rename` -> UPDATE, `delete` / `remove` / `destroy` / `detach` -> DELETE, anything else -> EXEC on the resource it acts on. An UPDATE or DELETE without a required key maps to EXEC. What the mechanics cannot decide is a rule in `operation_rules.json`
-- **Lifecycle operations attach to selectable resources.** A new mutation that lands on a resource with no SELECT method should be given a rule that places it on the resource it acts on. 149 of 151 resources are selectable; keep it that way
+- **Lifecycle operations attach to selectable resources.** A new mutation that lands on a resource with no SELECT method should be given a rule that places it on the resource it acts on. 156 of 158 resources are selectable; keep it that way
 - **Nested fields** with no root query are mapped through the `nested` rules (`project.services` -> `services.list` requiring `project_id`). The host's bare `id` is renamed after the host
 - **Service assignment** is the ordered `rules` in `service_names.json` plus `overrides`; a resource that lands in `misc` fails generation
 - **Columns, parameters and attributes are snake_case** via GraphQL aliases and variable names (`snake_case_aliases` is deliberately NOT set). Nested objects are JSON columns with snake_case keys. Input objects are flattened one level; JSON valued attributes keep the API's camelCase keys
@@ -67,7 +67,7 @@ bin/                       fetch-schema.sh, start/stop/server-status.sh, test-me
 - `UPDATE ... SET` values reach the provider as strings; the request template coerces Boolean / Int / Float / JSON. `SET flag = true` is rejected by the engine; write `'true'`
 - `EXEC` only accepts `@params` declared as string, object or array, so EXEC-only methods declare Boolean and numeric attributes as strings
 - Up to stackql v0.12 a join could not supply a required parameter from another resource's rows (no rows, no error); stackql v1 does (one dependent request per row). Both are recorded in NOTES.md finding 16; the integration suite pins the v1 behaviour. Examples read across parents with an `IN` list and give every resource in a join its own parameters in `WHERE`. Assert rows, not the absence of an error
-- The docs generator assumes REST semantics; `sanitize-docs.mjs` rewrites the DELETE / UPDATE / EXEC examples of mutation methods. If docgen output changes shape after a `@stackql/provider-utils` upgrade, check those passes first (the script reports how many examples it rewrote: 38 DELETE, 31 UPDATE, 118 EXEC)
+- The docs generator assumes REST semantics; `sanitize-docs.mjs` rewrites the DELETE / UPDATE / EXEC examples of mutation methods. If docgen output changes shape after a `@stackql/provider-utils` upgrade, check those passes first (the script reports how many examples it rewrote: 38 DELETE, 30 UPDATE, 137 EXEC)
 - The API allows 1000 requests per hour on the Hobby plan (100 on Free). Live harnesses pace themselves and check the remaining budget before starting; a 429 in CI is a harness bug
 - The mock server executes the incoming GraphQL documents against fixtures and enforces strict variable types. Its fixture ids are the ids the documentation examples use - change them together
 - `.scratch/` is gitignored working space for probes

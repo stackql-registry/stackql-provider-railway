@@ -445,7 +445,7 @@ class Smoke:
         self.step("services (nested list, WHERE project_id)", f"SELECT id, name, project_id, created_at FROM railway.services.services WHERE project_id = '{pid}'", expect_rows=True, contains=sid)
         self.step("service get (WHERE id)", f"SELECT id, name, project_id FROM railway.services.services WHERE id = '{sid}'", expect_rows=True, contains=sid)
         self.step("service UPDATE ... RETURNING (name)", f"UPDATE railway.services.services SET name = 'smoke-svc-b' WHERE id = '{sid}' RETURNING id, name", expect_rows=True, contains="smoke-svc-b")
-        self.step("service instances (nested list, WHERE environment_id)", f"SELECT id, service_id, service_name, region, num_replicas, restart_policy_type FROM railway.services.service_instances WHERE environment_id = '{eid}'", expect_rows=True, contains=sid)
+        self.step("service instances (nested list, WHERE environment_id)", f"SELECT id, service_id, service_name, region, restart_policy_type FROM railway.services.service_instances WHERE environment_id = '{eid}'", expect_rows=True, contains=sid)
         self.step("service instance UPDATE (strings and an integer from SQL strings)", f"UPDATE railway.services.service_instances SET start_command = 'echo stackql', restart_policy_max_retries = '3' WHERE service_id = '{sid}' AND environment_id = '{eid}'")
         rows = self.step("service instance get (two keys)", f"SELECT id, start_command, restart_policy_max_retries, json_extract(latest_deployment, '$.status') AS latest_status FROM railway.services.service_instances WHERE service_id = '{sid}' AND environment_id = '{eid}'", expect_rows=True)
         if rows:

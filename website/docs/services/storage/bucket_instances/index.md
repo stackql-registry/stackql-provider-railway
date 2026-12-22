@@ -52,6 +52,11 @@ One BucketInstanceDetails row.
 </thead>
 <tbody>
 <tr>
+    <td><CopyableCode code="is_access_suspended" /></td>
+    <td><code>boolean</code></td>
+    <td>True while every request to this bucket is refused because its workspace is suspended: a cancelled or unpaid subscription, a hard usage limit reached, or trial or plan credit used up. Null when it cannot be told.</td>
+</tr>
+<tr>
     <td><CopyableCode code="object_count" /></td>
     <td><code>string</code></td>
     <td></td>
@@ -131,6 +136,7 @@ Get the S3-compatible credentials for a bucket. Backed by the Railway GraphQL qu
 
 ```sql
 SELECT
+is_access_suspended,
 object_count,
 size_bytes
 FROM railway.storage.bucket_instances
