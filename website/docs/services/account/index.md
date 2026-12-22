@@ -18,7 +18,7 @@ account service documentation.
 
 :::info[Service Summary]
 
-total resources: __11__  
+total resources: __12__  
 
 :::
 
@@ -30,9 +30,10 @@ total resources: __11__
 <a href="/services/account/bot_scope_bindings/">bot_scope_bindings</a><br />
 <a href="/services/account/current_user/">current_user</a><br />
 <a href="/services/account/passkeys/">passkeys</a><br />
-<a href="/services/account/preferences/">preferences</a>
+<a href="/services/account/pending_email_changes/">pending_email_changes</a>
 </div>
 <div class="providerDocColumn">
+<a href="/services/account/preferences/">preferences</a><br />
 <a href="/services/account/provider_auths/">provider_auths</a><br />
 <a href="/services/account/sessions/">sessions</a><br />
 <a href="/services/account/ssh_public_keys/">ssh_public_keys</a><br />

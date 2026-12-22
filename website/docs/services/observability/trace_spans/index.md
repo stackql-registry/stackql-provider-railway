@@ -119,7 +119,7 @@ One row per TraceSpan. One span of a trace.
 <tr>
     <td><CopyableCode code="resource_attributes" /></td>
     <td><code>object</code></td>
-    <td>Resource attributes as exported, without the railway.* keys Railway promotes into typed fields</td>
+    <td>Resource attributes as exported, without the railway.* keys Railway promotes into typed fields, and with cloud.region as the airport code of the region (edge/&lt;pop&gt; on an edge span)</td>
 </tr>
 <tr>
     <td><CopyableCode code="span_attributes" /></td>
@@ -166,7 +166,7 @@ The following methods are available for this resource:
     <td><CopyableCode code="select" /></td>
     <td><a href="#parameter-environment_id"><code>environment_id</code></a>, <a href="#parameter-trace_id"><code>trace_id</code></a></td>
     <td><a href="#parameter-max_spans"><code>max_spans</code></a></td>
-    <td>The spans of one trace, oldest first. Only spans belonging to the environment are returned. Backed by the Railway GraphQL query trace.</td>
+    <td>The spans of one trace, oldest first. Only spans belonging to the environment are returned. Prefer `railqlQuery` (RailQL), which reads the same data with filtering, aggregation and paging: pass the environment's `environmentId` and a query such as `spans&#123;trace_id=&lt;id&gt;&#125;`. See https:​//docs.railway.com/observability/railql. Backed by the Railway GraphQL query trace.</td>
 </tr>
 </tbody>
 </table>
@@ -212,7 +212,7 @@ Parameters can be passed in the `WHERE` clause of a query. Check the [Methods](#
 >
 <TabItem value="list">
 
-The spans of one trace, oldest first. Only spans belonging to the environment are returned. Backed by the Railway GraphQL query trace.
+The spans of one trace, oldest first. Only spans belonging to the environment are returned. Prefer `railqlQuery` (RailQL), which reads the same data with filtering, aggregation and paging: pass the environment's `environmentId` and a query such as `spans&#123;trace_id=&lt;id&gt;&#125;`. See https:​//docs.railway.com/observability/railql. Backed by the Railway GraphQL query trace.
 
 ```sql
 SELECT

@@ -83,11 +83,6 @@ One Service row.
     <td></td>
 </tr>
 <tr>
-    <td><CopyableCode code="auto_instrumentation_enabled" /></td>
-    <td><code>boolean</code></td>
-    <td>Best-effort automatic tracing: Railway instruments the service's processes with eBPF (OBI) for supported runtimes, without code changes. Only active while the service's tracing is on.</td>
-</tr>
-<tr>
     <td><CopyableCode code="created_at" /></td>
     <td><code>string (date-time)</code></td>
     <td></td>
@@ -118,19 +113,29 @@ One Service row.
     <td>Whether this service has an active restriction that limits its capabilities.</td>
 </tr>
 <tr>
+    <td><CopyableCode code="kind" /></td>
+    <td><code>string</code></td>
+    <td>Null for an ordinary service. (WEBSITE)</td>
+</tr>
+<tr>
+    <td><CopyableCode code="pending_takedown_acknowledgment" /></td>
+    <td><code>object</code></td>
+    <td>The takedown notice blocking deployment, readable by workspace members and staff. Public-project visibility does not grant notice access.</td>
+</tr>
+<tr>
     <td><CopyableCode code="project" /></td>
     <td><code>object</code></td>
     <td>Project object</td>
 </tr>
 <tr>
+    <td><CopyableCode code="takedown_acknowledgments" /></td>
+    <td><code>array</code></td>
+    <td>Every takedown requirement this service has had, newest first, outstanding or cleared. Retained after the service deploys again so the history survives the redeploy it permitted.</td>
+</tr>
+<tr>
     <td><CopyableCode code="template_thread_slug" /></td>
     <td><code>string</code></td>
     <td></td>
-</tr>
-<tr>
-    <td><CopyableCode code="tracing_enabled" /></td>
-    <td><code>boolean</code></td>
-    <td>The service's tracing override: true or false pins it, null follows the project's tracingEnabled.</td>
 </tr>
 <tr>
     <td><CopyableCode code="updated_at" /></td>
@@ -184,11 +189,6 @@ One row per Service.
     <td></td>
 </tr>
 <tr>
-    <td><CopyableCode code="auto_instrumentation_enabled" /></td>
-    <td><code>boolean</code></td>
-    <td>Best-effort automatic tracing: Railway instruments the service's processes with eBPF (OBI) for supported runtimes, without code changes. Only active while the service's tracing is on.</td>
-</tr>
-<tr>
     <td><CopyableCode code="created_at" /></td>
     <td><code>string (date-time)</code></td>
     <td></td>
@@ -219,19 +219,29 @@ One row per Service.
     <td>Whether this service has an active restriction that limits its capabilities.</td>
 </tr>
 <tr>
+    <td><CopyableCode code="kind" /></td>
+    <td><code>string</code></td>
+    <td>Null for an ordinary service. (WEBSITE)</td>
+</tr>
+<tr>
+    <td><CopyableCode code="pending_takedown_acknowledgment" /></td>
+    <td><code>object</code></td>
+    <td>The takedown notice blocking deployment, readable by workspace members and staff. Public-project visibility does not grant notice access.</td>
+</tr>
+<tr>
     <td><CopyableCode code="project" /></td>
     <td><code>object</code></td>
     <td>Project object</td>
 </tr>
 <tr>
+    <td><CopyableCode code="takedown_acknowledgments" /></td>
+    <td><code>array</code></td>
+    <td>Every takedown requirement this service has had, newest first, outstanding or cleared. Retained after the service deploys again so the history survives the redeploy it permitted.</td>
+</tr>
+<tr>
     <td><CopyableCode code="template_thread_slug" /></td>
     <td><code>string</code></td>
     <td></td>
-</tr>
-<tr>
-    <td><CopyableCode code="tracing_enabled" /></td>
-    <td><code>boolean</code></td>
-    <td>The service's tracing override: true or false pins it, null follows the project's tracingEnabled.</td>
 </tr>
 <tr>
     <td><CopyableCode code="updated_at" /></td>
@@ -328,6 +338,20 @@ The following methods are available for this resource:
     <td></td>
     <td>Remove the upstream URL from all service instances for this service. Backed by the Railway GraphQL mutation serviceRemoveUpstreamUrl.</td>
 </tr>
+<tr>
+    <td><a href="#takedown_acknowledge"><CopyableCode code="takedown_acknowledge" /></a></td>
+    <td><CopyableCode code="exec" /></td>
+    <td><a href="#parameter-acknowledgment_id"><code>acknowledgment_id</code></a>, <a href="#parameter-statement"><code>statement</code></a></td>
+    <td></td>
+    <td>Record that a workspace admin confirms subsequent deployments will exclude the content named in this notice, lifting its persistent takedown restriction. any other restriction on the service, and any other outstanding takedown, still applies. It permits a subsequent deployment; it does not restore an earlier one, and it is not Railway verifying the removal. Backed by the Railway GraphQL mutation serviceTakedownAcknowledge.</td>
+</tr>
+<tr>
+    <td><a href="#update_kind"><CopyableCode code="update_kind" /></a></td>
+    <td><CopyableCode code="exec" /></td>
+    <td><a href="#parameter-service_id"><code>service_id</code></a></td>
+    <td><a href="#parameter-kind"><code>kind</code></a></td>
+    <td>Makes an ordinary service a Website (kind WEBSITE) and redeploys it in every environment where it has a deployment. A Website can't be made an ordinary service (kind null) yet. Returns false when the service already has that kind. Backed by the Railway GraphQL mutation serviceKindUpdate.</td>
+</tr>
 </tbody>
 </table>
 
@@ -354,6 +378,11 @@ Parameters can be passed in the `WHERE` clause of a query. Check the [Methods](#
     <td><code>string</code></td>
     <td></td>
 </tr>
+<tr id="parameter-acknowledgment_id">
+    <td><CopyableCode code="acknowledgment_id" /></td>
+    <td><code>string</code></td>
+    <td></td>
+</tr>
 <tr id="parameter-branch">
     <td><CopyableCode code="branch" /></td>
     <td><code>string</code></td>
@@ -367,12 +396,17 @@ Parameters can be passed in the `WHERE` clause of a query. Check the [Methods](#
 <tr id="parameter-flag">
     <td><CopyableCode code="flag" /></td>
     <td><code>string</code></td>
-    <td>(BUILDER_V4, COPY_VOLUME_TO_ENVIRONMENT, PLACEHOLDER, SKIPPED_BUILDS, USE_DEPLOYMENT_VMS)</td>
+    <td>(COPY_VOLUME_TO_ENVIRONMENT, PLACEHOLDER, SKIPPED_BUILDS, USE_DEPLOYMENT_VMS, VM_CONFORMANCE_SERVICE)</td>
 </tr>
 <tr id="parameter-image">
     <td><CopyableCode code="image" /></td>
     <td><code>string</code></td>
     <td>Name of the Dockerhub or GHCR image to connect this service to.</td>
+</tr>
+<tr id="parameter-kind">
+    <td><CopyableCode code="kind" /></td>
+    <td><code>string</code></td>
+    <td>Creates a Website when WEBSITE. Null for an ordinary service. (WEBSITE)</td>
 </tr>
 <tr id="parameter-repo">
     <td><CopyableCode code="repo" /></td>
@@ -383,6 +417,11 @@ Parameters can be passed in the `WHERE` clause of a query. Check the [Methods](#
     <td><CopyableCode code="service_id" /></td>
     <td><code>string</code></td>
     <td></td>
+</tr>
+<tr id="parameter-statement">
+    <td><CopyableCode code="statement" /></td>
+    <td><code>string</code></td>
+    <td>The exact statement shown to and confirmed by the admin.</td>
 </tr>
 </tbody>
 </table>
@@ -408,16 +447,17 @@ group_id,
 project_id,
 template_id,
 template_service_id,
-auto_instrumentation_enabled,
 created_at,
 deleted_at,
 feature_flags,
 has_hidden_registry_credentials_from_template,
 icon,
 is_restricted,
+kind,
+pending_takedown_acknowledgment,
 project,
+takedown_acknowledgments,
 template_thread_slug,
-tracing_enabled,
 updated_at
 FROM railway.services.services
 WHERE id = '{{ id }}' -- required
@@ -436,16 +476,17 @@ group_id,
 project_id,
 template_id,
 template_service_id,
-auto_instrumentation_enabled,
 created_at,
 deleted_at,
 feature_flags,
 has_hidden_registry_credentials_from_template,
 icon,
 is_restricted,
+kind,
+pending_takedown_acknowledgment,
 project,
+takedown_acknowledgments,
 template_thread_slug,
-tracing_enabled,
 updated_at
 FROM railway.services.services
 WHERE project_id = '{{ project_id }}' -- required
@@ -473,6 +514,7 @@ INSERT INTO railway.services.services (
 branch,
 environment_id,
 icon,
+kind,
 name,
 project_id,
 registry_credentials,
@@ -485,6 +527,7 @@ SELECT
 '{{ branch }}',
 '{{ environment_id }}',
 '{{ icon }}',
+'{{ kind }}',
 '{{ name }}',
 '{{ project_id }}' /* required */,
 '{{ registry_credentials }}',
@@ -499,16 +542,17 @@ group_id,
 project_id,
 template_id,
 template_service_id,
-auto_instrumentation_enabled,
 created_at,
 deleted_at,
 feature_flags,
 has_hidden_registry_credentials_from_template,
 icon,
 is_restricted,
+kind,
+pending_takedown_acknowledgment,
 project,
+takedown_acknowledgments,
 template_thread_slug,
-tracing_enabled,
 updated_at
 ;
 ```
@@ -526,6 +570,11 @@ updated_at
         Environment ID. If the specified environment is a fork, the service will only be created in it. Otherwise it will created in all environments that are not forks of other environments.
     - name: icon
       value: "{{ icon }}"
+    - name: kind
+      value: "{{ kind }}"
+      description: |
+        Creates a Website when WEBSITE. Null for an ordinary service.
+      valid_values: ['WEBSITE']
     - name: name
       value: "{{ name }}"
     - name: project_id
@@ -569,10 +618,8 @@ Updates a service. Backed by the Railway GraphQL mutation serviceUpdate.
 ```sql
 UPDATE railway.services.services
 SET 
-auto_instrumentation_enabled = '{{ auto_instrumentation_enabled }}',
 icon = '{{ icon }}',
-name = '{{ name }}',
-tracing_enabled = '{{ tracing_enabled }}'
+name = '{{ name }}'
 WHERE 
 id = '{{ id }}' --required
 RETURNING
@@ -582,16 +629,17 @@ group_id,
 project_id,
 template_id,
 template_service_id,
-auto_instrumentation_enabled,
 created_at,
 deleted_at,
 feature_flags,
 has_hidden_registry_credentials_from_template,
 icon,
 is_restricted,
+kind,
+pending_takedown_acknowledgment,
 project,
+takedown_acknowledgments,
 template_thread_slug,
-tracing_enabled,
 updated_at;
 ```
 </TabItem>
@@ -630,7 +678,9 @@ AND environment_id = '{{ environment_id }}'
         { label: 'connect', value: 'connect' },
         { label: 'disconnect', value: 'disconnect' },
         { label: 'remove_feature_flag', value: 'remove_feature_flag' },
-        { label: 'remove_upstream_url', value: 'remove_upstream_url' }
+        { label: 'remove_upstream_url', value: 'remove_upstream_url' },
+        { label: 'takedown_acknowledge', value: 'takedown_acknowledge' },
+        { label: 'update_kind', value: 'update_kind' }
     ]}
 >
 <TabItem value="add_feature_flag">
@@ -685,6 +735,28 @@ Remove the upstream URL from all service instances for this service. Backed by t
 ```sql
 EXEC railway.services.services.remove_upstream_url 
 @id='{{ id }}' --required
+;
+```
+</TabItem>
+<TabItem value="takedown_acknowledge">
+
+Record that a workspace admin confirms subsequent deployments will exclude the content named in this notice, lifting its persistent takedown restriction. any other restriction on the service, and any other outstanding takedown, still applies. It permits a subsequent deployment; it does not restore an earlier one, and it is not Railway verifying the removal. Backed by the Railway GraphQL mutation serviceTakedownAcknowledge.
+
+```sql
+EXEC railway.services.services.takedown_acknowledge 
+@acknowledgment_id='{{ acknowledgment_id }}', --required
+@statement='{{ statement }}' --required
+;
+```
+</TabItem>
+<TabItem value="update_kind">
+
+Makes an ordinary service a Website (kind WEBSITE) and redeploys it in every environment where it has a deployment. A Website can't be made an ordinary service (kind null) yet. Returns false when the service already has that kind. Backed by the Railway GraphQL mutation serviceKindUpdate.
+
+```sql
+EXEC railway.services.services.update_kind 
+@service_id='{{ service_id }}', --required
+@kind='{{ kind }}'
 ;
 ```
 </TabItem>

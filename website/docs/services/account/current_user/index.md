@@ -97,11 +97,6 @@ One User row.
     <td></td>
 </tr>
 <tr>
-    <td><CopyableCode code="flags" /></td>
-    <td><code>array</code></td>
-    <td></td>
-</tr>
-<tr>
     <td><CopyableCode code="github_username" /></td>
     <td><code>string</code></td>
     <td></td>
@@ -215,32 +210,11 @@ The following methods are available for this resource:
     <td>Disconnect your Railway account from Discord. Backed by the Railway GraphQL mutation userDiscordDisconnect.</td>
 </tr>
 <tr>
-    <td><a href="#leave_beta"><CopyableCode code="leave_beta" /></a></td>
-    <td><CopyableCode code="exec" /></td>
-    <td></td>
-    <td></td>
-    <td>Unsubscribe from the Beta program. Backed by the Railway GraphQL mutation userBetaLeave.</td>
-</tr>
-<tr>
     <td><a href="#remove_feature_flag"><CopyableCode code="remove_feature_flag" /></a></td>
     <td><CopyableCode code="exec" /></td>
     <td><a href="#parameter-flag"><code>flag</code></a></td>
     <td></td>
     <td>Remove a feature flag for a user. Backed by the Railway GraphQL mutation featureFlagRemove.</td>
-</tr>
-<tr>
-    <td><a href="#remove_flags"><CopyableCode code="remove_flags" /></a></td>
-    <td><CopyableCode code="exec" /></td>
-    <td><a href="#parameter-flags"><code>flags</code></a></td>
-    <td><a href="#parameter-user_id"><code>user_id</code></a></td>
-    <td>Remove a flag on the user. Backed by the Railway GraphQL mutation userFlagsRemove.</td>
-</tr>
-<tr>
-    <td><a href="#set_flags"><CopyableCode code="set_flags" /></a></td>
-    <td><CopyableCode code="exec" /></td>
-    <td><a href="#parameter-flags"><code>flags</code></a></td>
-    <td><a href="#parameter-user_id"><code>user_id</code></a></td>
-    <td>Set flags on the authenticated user. Backed by the Railway GraphQL mutation userFlagsSet.</td>
 </tr>
 </tbody>
 </table>
@@ -261,17 +235,7 @@ Parameters can be passed in the `WHERE` clause of a query. Check the [Methods](#
 <tr id="parameter-flag">
     <td><CopyableCode code="flag" /></td>
     <td><code>string</code></td>
-    <td>(ACTIVITY_FEED_HISTORY, AGENT_BOOTSTRAPS, AGENT_BYOK, AGENT_BYOK_ANTHROPIC, AGENT_BYOK_CHATGPT, AGENT_BYOK_FIREWORKS, AGENT_BYOK_OPENAI, AGENT_BYOK_OPENROUTER, AGENT_CONNECTORS, AGENT_TASKS, BOT_CLOUD_AGENTS, CHAT_SANDBOX, CLOUD_AGENTS, CLOUD_AGENT_BUILDER, CLOUD_AGENT_CHAT, CS_MCP_EXPRESS, EMAIL_FORWARDING, HA_FOR_MONGO, IN_DASHBOARD_SUPPORT, MAGIC_CONFIG, MYSQL_PITR, PRIORITY_BOARDING, RAILWAY_AGENT_DASHBOARD, RAILWAY_AGENT_FEED, TRACING, USAGE_INSIGHTS, VM_STORAGE_TRACES)</td>
-</tr>
-<tr id="parameter-flags">
-    <td><CopyableCode code="flags" /></td>
-    <td><code>array</code></td>
-    <td></td>
-</tr>
-<tr id="parameter-user_id">
-    <td><CopyableCode code="user_id" /></td>
-    <td><code>string</code></td>
-    <td></td>
+    <td>(AGENT_BYOK, AGENT_BYOK_FIREWORKS, AGENT_FORKS_V2, AGENT_IAC_BACKBONE, AUTOMATION_TEMPLATES, CLEARANCE, CLOUD_AGENT_BUILDER, CLOUD_AGENT_ROOTFS_SIZE, CONNECTOR_TUNNELS, CS_MCP_EXPRESS, MAGIC_CONFIG, MCP_APPS, PRIORITY_BOARDING, RAILQL, RAILWAY_AGENT_DASHBOARD, RAILWAY_AUTOMATIONS, TRACING, USAGE_RAILQL, VERIFIERS, VM_STORAGE_TRACES)</td>
 </tr>
 </tbody>
 </table>
@@ -299,7 +263,6 @@ avatar,
 created_at,
 email,
 feature_flags,
-flags,
 github_username,
 has2fa,
 has_passkeys,
@@ -328,10 +291,7 @@ FROM railway.account.current_user
         { label: 'add_feature_flag', value: 'add_feature_flag' },
         { label: 'delete', value: 'delete' },
         { label: 'disconnect_discord', value: 'disconnect_discord' },
-        { label: 'leave_beta', value: 'leave_beta' },
-        { label: 'remove_feature_flag', value: 'remove_feature_flag' },
-        { label: 'remove_flags', value: 'remove_flags' },
-        { label: 'set_flags', value: 'set_flags' }
+        { label: 'remove_feature_flag', value: 'remove_feature_flag' }
     ]}
 >
 <TabItem value="add_feature_flag">
@@ -362,15 +322,6 @@ EXEC railway.account.current_user.disconnect_discord
 ;
 ```
 </TabItem>
-<TabItem value="leave_beta">
-
-Unsubscribe from the Beta program. Backed by the Railway GraphQL mutation userBetaLeave.
-
-```sql
-EXEC railway.account.current_user.leave_beta
-;
-```
-</TabItem>
 <TabItem value="remove_feature_flag">
 
 Remove a feature flag for a user. Backed by the Railway GraphQL mutation featureFlagRemove.
@@ -378,28 +329,6 @@ Remove a feature flag for a user. Backed by the Railway GraphQL mutation feature
 ```sql
 EXEC railway.account.current_user.remove_feature_flag 
 @flag='{{ flag }}' --required
-;
-```
-</TabItem>
-<TabItem value="remove_flags">
-
-Remove a flag on the user. Backed by the Railway GraphQL mutation userFlagsRemove.
-
-```sql
-EXEC railway.account.current_user.remove_flags 
-@flags='{{ flags }}', --required
-@user_id='{{ user_id }}'
-;
-```
-</TabItem>
-<TabItem value="set_flags">
-
-Set flags on the authenticated user. Backed by the Railway GraphQL mutation userFlagsSet.
-
-```sql
-EXEC railway.account.current_user.set_flags 
-@flags='{{ flags }}', --required
-@user_id='{{ user_id }}'
 ;
 ```
 </TabItem>

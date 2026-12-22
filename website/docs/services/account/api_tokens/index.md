@@ -67,6 +67,16 @@ One row per ApiToken.
     <td></td>
 </tr>
 <tr>
+    <td><CopyableCode code="created_at" /></td>
+    <td><code>string (date-time)</code></td>
+    <td></td>
+</tr>
+<tr>
+    <td><CopyableCode code="creator" /></td>
+    <td><code>object</code></td>
+    <td>UserSummary object</td>
+</tr>
+<tr>
     <td><CopyableCode code="display_token" /></td>
     <td><code>string</code></td>
     <td></td>
@@ -163,6 +173,8 @@ SELECT
 id,
 name,
 workspace_id,
+created_at,
+creator,
 display_token,
 expires_at
 FROM railway.account.api_tokens

@@ -158,8 +158,8 @@ The following methods are available for this resource:
     <td><a href="#test_webhook"><CopyableCode code="test_webhook" /></a></td>
     <td><CopyableCode code="exec" /></td>
     <td><a href="#parameter-payload"><code>payload</code></a>, <a href="#parameter-url"><code>url</code></a></td>
-    <td></td>
-    <td>Test a webhook URL by sending a sample payload. Returns the HTTP status code. Backed by the Railway GraphQL mutation webhookTest.</td>
+    <td><a href="#parameter-headers"><code>headers</code></a>, <a href="#parameter-notification_rule_id"><code>notification_rule_id</code></a></td>
+    <td>Test a webhook URL by sending a sample payload. Returns the HTTP status code. Custom headers come from `headers`, plus the stored headers of `notificationRuleId` for names not passed. Backed by the Railway GraphQL mutation webhookTest.</td>
 </tr>
 </tbody>
 </table>
@@ -197,8 +197,18 @@ Parameters can be passed in the `WHERE` clause of a query. Check the [Methods](#
     <td><code>array</code></td>
     <td></td>
 </tr>
+<tr id="parameter-headers">
+    <td><CopyableCode code="headers" /></td>
+    <td><code>array</code></td>
+    <td>JSON array of objects of GraphQL type WebhookHeaderInput; keys keep the API's camelCase names.</td>
+</tr>
 <tr id="parameter-id">
     <td><CopyableCode code="id" /></td>
+    <td><code>string</code></td>
+    <td></td>
+</tr>
+<tr id="parameter-notification_rule_id">
+    <td><CopyableCode code="notification_rule_id" /></td>
     <td><code>string</code></td>
     <td></td>
 </tr>
@@ -388,12 +398,14 @@ id = '{{ id }}' --required
 >
 <TabItem value="test_webhook">
 
-Test a webhook URL by sending a sample payload. Returns the HTTP status code. Backed by the Railway GraphQL mutation webhookTest.
+Test a webhook URL by sending a sample payload. Returns the HTTP status code. Custom headers come from `headers`, plus the stored headers of `notificationRuleId` for names not passed. Backed by the Railway GraphQL mutation webhookTest.
 
 ```sql
 EXEC railway.observability.notification_rules.test_webhook 
 @payload='{{ payload }}', --required
-@url='{{ url }}' --required
+@url='{{ url }}', --required
+@headers='{{ headers }}',
+@notification_rule_id='{{ notification_rule_id }}'
 ;
 ```
 </TabItem>

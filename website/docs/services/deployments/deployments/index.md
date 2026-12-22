@@ -118,6 +118,11 @@ One Deployment row.
     <td>List of DeploymentDeploymentInstance objects</td>
 </tr>
 <tr>
+    <td><CopyableCode code="is_archived" /></td>
+    <td><code>boolean</code></td>
+    <td>Older terminal deployment kept as history only: it can be redeployed but not rolled back to. Whether its snapshot's variables are still returned is DeploymentSnapshot.variablesRedacted.</td>
+</tr>
+<tr>
     <td><CopyableCode code="meta" /></td>
     <td><code>object</code></td>
     <td></td>
@@ -239,6 +244,11 @@ One row per Deployment.
     <td>List of DeploymentDeploymentInstance objects</td>
 </tr>
 <tr>
+    <td><CopyableCode code="is_archived" /></td>
+    <td><code>boolean</code></td>
+    <td>Older terminal deployment kept as history only: it can be redeployed but not rolled back to. Whether its snapshot's variables are still returned is DeploymentSnapshot.variablesRedacted.</td>
+</tr>
+<tr>
     <td><CopyableCode code="meta" /></td>
     <td><code>object</code></td>
     <td></td>
@@ -355,6 +365,13 @@ The following methods are available for this resource:
     <td>Rolls back to a deployment. Backed by the Railway GraphQL mutation deploymentRollback.</td>
 </tr>
 <tr>
+    <td><a href="#sleep"><CopyableCode code="sleep" /></a></td>
+    <td><CopyableCode code="exec" /></td>
+    <td><a href="#parameter-id"><code>id</code></a></td>
+    <td></td>
+    <td>Puts a Serverless deployment to sleep now, as an idle one sleeps. The next request wakes it. Backed by the Railway GraphQL mutation deploymentSleep.</td>
+</tr>
+<tr>
     <td><a href="#stop"><CopyableCode code="stop" /></a></td>
     <td><CopyableCode code="exec" /></td>
     <td><a href="#parameter-id"><code>id</code></a></td>
@@ -443,6 +460,7 @@ deployment_stopped,
 diagnosis,
 environment,
 instances,
+is_archived,
 meta,
 sockets,
 static_url,
@@ -475,6 +493,7 @@ deployment_stopped,
 diagnosis,
 environment,
 instances,
+is_archived,
 meta,
 sockets,
 static_url,
@@ -527,6 +546,7 @@ id = '{{ id }}' --required
         { label: 'redeploy', value: 'redeploy' },
         { label: 'restart', value: 'restart' },
         { label: 'rollback', value: 'rollback' },
+        { label: 'sleep', value: 'sleep' },
         { label: 'stop', value: 'stop' }
     ]}
 >
@@ -577,6 +597,16 @@ Rolls back to a deployment. Backed by the Railway GraphQL mutation deploymentRol
 
 ```sql
 EXEC railway.deployments.deployments.rollback 
+@id='{{ id }}' --required
+;
+```
+</TabItem>
+<TabItem value="sleep">
+
+Puts a Serverless deployment to sleep now, as an idle one sleeps. The next request wakes it. Backed by the Railway GraphQL mutation deploymentSleep.
+
+```sql
+EXEC railway.deployments.deployments.sleep 
 @id='{{ id }}' --required
 ;
 ```

@@ -100,29 +100,29 @@ The engine fails a statement on any GraphQL error, so one field the caller canno
 
 Railway names mutations `<noun><Verb>` (`projectCreate`, `deploymentRestart`, `serviceInstanceRedeploy`). The walk matches each mutation against the nouns the queries define, longest first, and the remainder is the method: `create` / `add` / `upsert` / `attach` map to INSERT, `update` / `rename` to UPDATE, `delete` / `remove` / `destroy` / `detach` to DELETE, anything else to EXEC on the resource it acts on. An UPDATE or DELETE without a required key is an action on the caller's own context and maps to EXEC (`preferences.update`, `current_user.delete`). Decisions the mechanics cannot make are rules in `provider-dev/config/operation_rules.json`.
 
-- **396 of 491 candidate operations are mapped**: 174 SELECT, 35 INSERT, 31 UPDATE, 38 DELETE, 118 EXEC, across 151 resources in 15 services. 149 resources are selectable. The two that are not (`access_group_members`, `access_group_projects`) have mutations only: their rows are connections on `AccessGroup`, which is itself reached through a workspace (two levels of nesting), and there is no root query for either. A nested connection with no rule and no other source fails the inventory as `nested_connection_not_mapped` (none at present), because connections are never selected inline.
+- **421 of 523 candidate operations are mapped**: 180 SELECT, 36 INSERT, 30 UPDATE, 38 DELETE, 137 EXEC, across 158 resources in 15 services. 156 resources are selectable. The two that are not (`access_group_members`, `access_group_projects`) have mutations only: their rows are connections on `AccessGroup`, which is itself reached through a workspace (two levels of nesting), and there is no root query for either. A nested connection with no rule and no other source fails the inventory as `nested_connection_not_mapped` (none at present), because connections are never selected inline.
 - **Nested fields**: several collections have no root query (the services and volumes of a project, the service instances of an environment, the workspaces of the user). Those named in the `nested` rules become list methods that wrap the host get (`project(id: ...) { services(...) }`), with the host's `id` renamed after the host (`project_id`). Single objects can be mapped the same way (`workspace.customer` -> `billing.customers`, `serviceInstance.edgeConfig` -> `services.service_edge_configs`), which is what makes the billing and edge configuration mutations land on selectable resources. Other nested lists stay available as JSON columns on the host row.
 - **Wrappers**: `httpMetrics`, `projectWorkspaceMembers`, `apiToken` and others return an object around the rows; the `unwrap` rules name the field holding them, and the cursor where the wrapper pages (`cloudAgentTasks` with `nextCursor`, `projectServiceUsage` with its own page info and a documented maximum of 50).
 - **Overloaded verbs** are told apart by required parameters, checked at generation: `projects` has `get` (`id`), `list`, `list_by_ids` (`ids`); `variables` has `upsert` and `upsert_collection`. `template` takes four optional identifiers and would be indistinguishable from `list`, so `code` is required on `templates.get`. The two egress gateway previews have the signature of `egress_gateways.list` and are resources of their own.
 - **`upsert` is INSERT**: `variableUpsert` creates or replaces; the Terraform `railway_variable` resource is the same call.
 
-Skip reason codes (95 operations):
+Skip reason codes (102 operations):
 
 | Code | Count | Meaning |
 |---|---|---|
-| `deprecated` | 29 | marked deprecated in the schema (plugins, teams, `tcpProxyCreate`, ...) |
-| `inline_json_column` | 21 | nested list available as a JSON column on the host row |
-| `interactive_auth_flow` | 15 | login sessions, email change, two factor enrolment, recovery codes, SSH signup |
-| `served_by_root_query` | 12 | nested collection that a root query already serves |
-| `client_telemetry` | 5 | CLI and agent event tracking |
+| `deprecated` | 20 | marked deprecated in the schema (teams, `tcpProxyCreate`, `sandboxExec`, `userFlagsSet`, ...) |
+| `inline_json_column` | 32 | nested list available as a JSON column on the host row |
+| `interactive_auth_flow` | 17 | login sessions and their origin, email change, two factor enrolment, recovery codes, SSH signup |
+| `served_by_root_query` | 11 | nested collection that a root query already serves |
+| `client_telemetry` | 7 | CLI and agent event tracking, agent experience reports and dashboard feedback |
 | `internal_development_surface` | 3 | `devNewLandingTarget*` |
 | `served_by_another_host` | 3 | nested collection already mapped from another host (`workspaceByCode` next to `workspace`) |
 | `legal_consent_flow` | 2 | `fairUseAgree`, `userTermsUpdate` |
 | `multipart_upload` | 1 | `jobApplicationCreate` takes an `Upload` |
 | `platform_admin_only` | 1 | `adminVolumeInstancesForVolume` |
 | `project_token_auth_only` | 1 | `projectToken` |
-| `union_typed_field` | 1 | `projectInvitation` returns a union |
-| `website_content` | 1 | `changelogBlockImage` |
+| `union_typed_field` | 2 | `projectInvitation` and `railqlQuery` return a union |
+| `website_content` | 2 | `changelogEntries`, `changelogEntry` |
 
 ## 11. Environment variables
 
@@ -156,6 +156,18 @@ Observed with stackql v0.12.718 against the mock and the live API.
 - **Tests.** The supported forms and the unsupported one are pinned in the integration suite; the pin fails when the engine gains dependent joins for GraphQL methods. `run_docs_examples.mjs` fails a `SELECT` example that returns no rows, because an error check alone passes the unsupported form.
 - **stackql v1.2.1028 (omnisdk engine).** The join form above now works: the `projects` request is followed by one `environments(projectId: ...)` request per project row, and the rows are joined (measured against the mock; the integration pin asserts this). A self join of `service_instances` under two environments reads the second alias per row through the `get` method, so it makes three requests instead of two; the rows are the same. The docs landing page describes both.
 - **Results, 2026-12-20**, on the build named in finding 4: offline 27/27, integration 88/88, docs examples 45/45, reserved names 690/690, mapping stability 16/16. CI needs a stackql release after v1.2.1028 that includes PR #1005 (open on that date; without it `EXEC /*+ SHOWRESULTS */` returns no rows).
+
+## 17. Schema re-pin of 2026-12-22
+
+The scheduled schema-drift job opened issue #3: the served introspection schema no longer matched the pin of 2026-09-28 (sha256 `65c68407ceb4...` -> `a25ac186072e...`, 1581482 -> 1826644 bytes). Re-pinned with `make refresh-schema`. Types 674 -> 756, Query fields 168 -> 174, Mutation fields 261 -> 276.
+
+- **Removed upstream** (Query): `changelogBlockImage`, `herokuApps`, `integrationAuth`, `integrationAuths`, `integrations`, `plugin`, `pluginLogs`, `vercelInfo`. (Mutation): `herokuImportVariables`, `integrationCreate` / `Update` / `Delete`, the seven `plugin*` mutations, `privateNetworkCreateOrGet`, `privateNetworkEndpointCreateOrGet`, `privateNetworkEndpointDelete`, `privateNetworksForEnvironmentDelete`, `projectInviteUser`. The plugin and private network ones were already skipped as deprecated; the rules naming `herokuApps`, `herokuImportVariables` and `changelogBlockImage` are gone.
+- **Newly deprecated**: `sandboxExec` (use the Railway SDK or CLI), `userFlagsSet`, `userFlagsRemove`, `userBetaLeave` (use `featureFlagAdd` / `featureFlagRemove`) and `ServiceInstance.numReplicas` (read `multiRegionConfig` from the environment config). Deprecated fields are skipped by policy, so `num_replicas` is no longer a `service_instances` column; it is still an UPDATE attribute (`ServiceInstanceUpdateInput.numReplicas` is not deprecated).
+- **Accepted breaking mapping changes** (`make generate-accept`): removed `integrations.heroku_apps` (list, import_variables), `integrations.integration_auths` (get, list), `integrations.integrations` (list, create, update, delete), `integrations.vercel_info` (get), `projects.projects.invite_user`, `account.current_user.leave_beta` / `set_flags` / `remove_flags`, `agents.sandboxes.exec`. The first five follow fields Railway removed; the last four follow its deprecations.
+- **New mappings**: `changelogEntries` / `changelogEntry` are `website_content`, `loginSessionOrigin` is `interactive_auth_flow`, `agentDashboardFeedbackCreate` and `cloudAgentExperienceReport` are `client_telemetry`, `railqlQuery` is a union. The rest map mechanically or by rule. New resources: `account.pending_email_changes`, `agents.cloud_agent_output_names`, `agents.cloud_agent_task_models`, `observability.railql_schema`, `observability.railql_validation`, `platform.signal_rollout`, `projects.clearance_tokens` (the nested `project.clearanceTokens` list, so the token create and revoke land on a selectable resource), `projects.x_agent_builds` (the X build claim page and its claim), `storage.database_password_rotation_progress`, `storage.postgres_ha_cluster_uptimes`, `workspaces.workspace_api_tokens`. Lifecycle mutations with no query of their own are placed on the resource they act on: `cloud_agents` (`create_scratchpad`, `promote_scratchpad`, `rename_session`), `environments.update_clearance_default`, `projects.update_clearance_default`, `observability_dashboards` (`create_monitor`, `update_monitor`, `remove_monitor`), `service_instances` (`update_clearance`, `reset_database_password`, `add_database_read_only_public_url`), `services.update_kind`. New methods on existing resources follow the noun rule (`cloud_agents.archive`, `deployments.sleep`, `sandboxes.fork`, `services.takedown_acknowledge`, ...). `service_names.json` places the database, RailQL, clearance token, X agent and pending email resources.
+- **Totals**: 491 -> 523 candidates, 396 -> 421 mapped, 151 -> 158 resources (156 selectable; the two mutation-only resources are unchanged).
+- **Tests**: the offline check of the `service_instances` columns, the README and docs examples and the smoke step no longer select `num_replicas`; the no-argument mutation check uses `current_user.disconnect_discord`. New SELECT fields have not been run live (`make validate-live` needs a token), so `selection_policy.json` is unchanged.
+- **Results, 2026-12-22**, on stackql v1.2.1139: offline 27/27, mapping stability 16/16, integration 88/88, docs examples 45/45, reserved names 800/800, meta-route walk with no failures; `make fetch-schema` passes against the served schema.
 
 ## Pending
 

@@ -40,7 +40,7 @@ WHERE workspace_id = '5f6b1c9e-2d4a-4c1e-9a7b-3e8d2f1a6c40';
 ```
 
 ```sql
-SELECT service_name, region, num_replicas,
+SELECT service_name, region, restart_policy_type,
   json_extract(latest_deployment, '$.status') AS latest_deployment_status
 FROM railway.services.service_instances
 WHERE environment_id = '2b7e4d19-8a3c-4f5e-9d61-7c0a5e3b9f28';
@@ -93,7 +93,7 @@ This rewrites the snapshot and the pin; the regenerated inventory and provider a
 
 Walks the pinned schema (`provider-dev/scripts/lib/schema_walk.mjs`, the same code path the generator uses) and writes `provider-dev/config/operation_inventory.csv`: one row per candidate operation - every field on `Query`, every nested collection on an object a root query returns, every field on `Mutation` - with arguments, return shape, proposed service, resource, method and SQL verb, and a reason code where it is not mapped.
 
-Current inventory: 491 candidate operations, 396 mapped, 95 skipped with a reason code ([NOTES.md](NOTES.md) finding 10).
+Current inventory: 523 candidate operations, 421 mapped, 102 skipped with a reason code ([NOTES.md](NOTES.md) finding 10).
 
 Mapping decisions are configuration, never edits to generated files:
 
@@ -109,21 +109,21 @@ Emits one service document per service into `provider-dev/openapi/src/railway/v0
 
 | Service | Resources | Examples |
 |---|---|---|
-| `projects` | 13 | `projects`, `project_members`, `project_invitations`, `project_tokens` |
+| `projects` | 15 | `projects`, `project_members`, `project_invitations`, `project_tokens` |
 | `environments` | 8 | `environments`, `environment_patches`, `environment_staged_changes`, `environment_change_sets` |
 | `services` | 9 | `services`, `service_instances`, `service_instance_limits`, `service_edge_configs` |
 | `deployments` | 6 | `deployments`, `deployment_triggers`, `deployment_events`, `deployment_instances` |
 | `variables` | 3 | `variables`, `environment_variables`, `variables_for_service_deployment` |
 | `networking` | 17 | `service_domains`, `custom_domains`, `tcp_proxies`, `private_networks`, `egress_gateways`, `railway_domains` |
-| `storage` | 12 | `volumes`, `volume_instances`, `volume_instance_backups`, `buckets` |
+| `storage` | 14 | `volumes`, `volume_instances`, `volume_instance_backups`, `buckets` |
 | `billing` | 6 | `usage`, `estimated_usage`, `customers`, `project_service_usage` |
-| `observability` | 17 | `build_logs`, `deployment_logs`, `http_logs`, `metrics`, `traces`, `events`, `notification_rules` |
-| `workspaces` | 15 | `workspaces`, `workspace_members`, `access_groups`, `trusted_domains`, `audit_logs` |
-| `account` | 11 | `current_user`, `api_tokens`, `api_token_workspaces`, `sessions`, `ssh_public_keys` |
+| `observability` | 19 | `build_logs`, `deployment_logs`, `http_logs`, `metrics`, `traces`, `events`, `notification_rules` |
+| `workspaces` | 16 | `workspaces`, `workspace_members`, `access_groups`, `trusted_domains`, `audit_logs` |
+| `account` | 12 | `current_user`, `api_tokens`, `api_token_workspaces`, `sessions`, `ssh_public_keys` |
 | `templates` | 6 | `templates`, `template_search`, `template_services` |
-| `integrations` | 12 | `integrations`, `github_repos`, `github_repo_branches`, `heroku_apps` |
-| `platform` | 7 | `regions`, `platform_status`, `signals` |
-| `agents` | 9 | `cloud_agents`, `cloud_agent_tasks`, `sandboxes` |
+| `integrations` | 8 | `github_repos`, `github_repo_branches`, `github_ssh_keys`, `github_pr_info` |
+| `platform` | 8 | `regions`, `platform_status`, `signals` |
+| `agents` | 11 | `cloud_agents`, `cloud_agent_tasks`, `sandboxes` |
 
 A generation that removes, moves or changes the SQL verb of a committed mapping fails without writing:
 

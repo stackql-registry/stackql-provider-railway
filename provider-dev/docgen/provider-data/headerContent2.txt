@@ -143,13 +143,12 @@ AND s.project_id IN ('8c2f7a31-4b9d-4e6a-b1c5-0d3e9f7a2b14', 'f06b8d14-9e2a-4c73
 ORDER BY project, service;
 ```
 
-A service instance is a service as configured in one environment: build and start commands, region, replicas, restart policy, and the latest deployment.
+A service instance is a service as configured in one environment: build and start commands, region, restart policy, and the latest deployment. The replica count is set with `num_replicas` on UPDATE; Railway deprecated reading it back (`ServiceInstance.numReplicas`) in favour of the environment's multi-region config, so it is not a column.
 
 ```sql
 SELECT
   service_name,
   region,
-  num_replicas,
   start_command,
   restart_policy_type,
   json_extract(latest_deployment, '$.status') AS latest_deployment_status,

@@ -72,6 +72,16 @@ One InviteCode row.
     <td></td>
 </tr>
 <tr>
+    <td><CopyableCode code="expires_at" /></td>
+    <td><code>string (date-time)</code></td>
+    <td>When this invite link expires.</td>
+</tr>
+<tr>
+    <td><CopyableCode code="is_expired" /></td>
+    <td><code>boolean</code></td>
+    <td></td>
+</tr>
+<tr>
     <td><CopyableCode code="project" /></td>
     <td><code>object</code></td>
     <td>Project object</td>
@@ -157,6 +167,8 @@ id,
 project_id,
 code,
 created_at,
+expires_at,
+is_expired,
 project,
 role
 FROM railway.projects.invite_codes

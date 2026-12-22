@@ -68,6 +68,11 @@ One Environment row.
     <td></td>
 </tr>
 <tr>
+    <td><CopyableCode code="source_environment_name" /></td>
+    <td><code>string</code></td>
+    <td>Name of the environment this one was copied from. A project token can read this on its own environment. It does not grant access to the source environment.</td>
+</tr>
+<tr>
     <td><CopyableCode code="can_access" /></td>
     <td><code>boolean</code></td>
     <td></td>
@@ -76,6 +81,36 @@ One Environment row.
     <td><CopyableCode code="canvas_group_refs" /></td>
     <td><code>object</code></td>
     <td></td>
+</tr>
+<tr>
+    <td><CopyableCode code="clearance_caching_turned_off" /></td>
+    <td><code>array</code></td>
+    <td>Services whose edge caching was turned off when the Railway Authentication default last turned on.</td>
+</tr>
+<tr>
+    <td><CopyableCode code="clearance_default" /></td>
+    <td><code>boolean</code></td>
+    <td>Whether Railway Authentication protects this environment's services that have no setting of their own.</td>
+</tr>
+<tr>
+    <td><CopyableCode code="clearance_default_updated_at" /></td>
+    <td><code>string (date-time)</code></td>
+    <td></td>
+</tr>
+<tr>
+    <td><CopyableCode code="clearance_propagated_at" /></td>
+    <td><code>string (date-time)</code></td>
+    <td>When the current Railway Authentication default last finished reaching every service that inherits it.</td>
+</tr>
+<tr>
+    <td><CopyableCode code="clearance_propagation_error" /></td>
+    <td><code>string</code></td>
+    <td></td>
+</tr>
+<tr>
+    <td><CopyableCode code="clearance_service_counts" /></td>
+    <td><code>object</code></td>
+    <td>How many of the environment's services follow its Railway Authentication default, and how many have their own on or off.</td>
 </tr>
 <tr>
     <td><CopyableCode code="config" /></td>
@@ -154,6 +189,11 @@ One row per Environment.
     <td></td>
 </tr>
 <tr>
+    <td><CopyableCode code="source_environment_name" /></td>
+    <td><code>string</code></td>
+    <td>Name of the environment this one was copied from. A project token can read this on its own environment. It does not grant access to the source environment.</td>
+</tr>
+<tr>
     <td><CopyableCode code="can_access" /></td>
     <td><code>boolean</code></td>
     <td></td>
@@ -162,6 +202,36 @@ One row per Environment.
     <td><CopyableCode code="canvas_group_refs" /></td>
     <td><code>object</code></td>
     <td></td>
+</tr>
+<tr>
+    <td><CopyableCode code="clearance_caching_turned_off" /></td>
+    <td><code>array</code></td>
+    <td>Services whose edge caching was turned off when the Railway Authentication default last turned on.</td>
+</tr>
+<tr>
+    <td><CopyableCode code="clearance_default" /></td>
+    <td><code>boolean</code></td>
+    <td>Whether Railway Authentication protects this environment's services that have no setting of their own.</td>
+</tr>
+<tr>
+    <td><CopyableCode code="clearance_default_updated_at" /></td>
+    <td><code>string (date-time)</code></td>
+    <td></td>
+</tr>
+<tr>
+    <td><CopyableCode code="clearance_propagated_at" /></td>
+    <td><code>string (date-time)</code></td>
+    <td>When the current Railway Authentication default last finished reaching every service that inherits it.</td>
+</tr>
+<tr>
+    <td><CopyableCode code="clearance_propagation_error" /></td>
+    <td><code>string</code></td>
+    <td></td>
+</tr>
+<tr>
+    <td><CopyableCode code="clearance_service_counts" /></td>
+    <td><code>object</code></td>
+    <td>How many of the environment's services follow its Railway Authentication default, and how many have their own on or off.</td>
 </tr>
 <tr>
     <td><CopyableCode code="config" /></td>
@@ -292,6 +362,13 @@ The following methods are available for this resource:
     <td>Deploy a service that was skipped when its environment was created, along with its skipped transitive dependencies. Backed by the Railway GraphQL mutation environmentUnskipService.</td>
 </tr>
 <tr>
+    <td><a href="#update_clearance_default"><CopyableCode code="update_clearance_default" /></a></td>
+    <td><CopyableCode code="exec" /></td>
+    <td><a href="#parameter-enabled"><code>enabled</code></a>, <a href="#parameter-environment_id"><code>environment_id</code></a>, <a href="#parameter-project_id"><code>project_id</code></a></td>
+    <td></td>
+    <td>Sets whether Railway Authentication protects an environment's services that have no setting of their own, and pushes it to them. Requires a workspace admin; turning it on also requires the workspace's Railway Authentication entitlement. Services with edge caching on that it protects have their caching turned off. Backed by the Railway GraphQL mutation environmentClearanceDefaultUpdate.</td>
+</tr>
+<tr>
     <td><a href="#upsert_config_plan_comment"><CopyableCode code="upsert_config_plan_comment" /></a></td>
     <td><CopyableCode code="exec" /></td>
     <td><a href="#parameter-environment_id"><code>environment_id</code></a>, <a href="#parameter-github_oidc_token"><code>github_oidc_token</code></a>, <a href="#parameter-plan"><code>plan</code></a>, <a href="#parameter-pr_number"><code>pr_number</code></a></td>
@@ -338,6 +415,11 @@ Parameters can be passed in the `WHERE` clause of a query. Check the [Methods](#
     <td><CopyableCode code="base_config_etag" /></td>
     <td><code>string</code></td>
     <td>Snapshot token from Environment.configEtag the ownership preview was computed against. When set, the release is rejected if the environment has changed since.</td>
+</tr>
+<tr id="parameter-enabled">
+    <td><CopyableCode code="enabled" /></td>
+    <td><code>string</code></td>
+    <td>Boolean passed as a string, for example 'true'.</td>
 </tr>
 <tr id="parameter-environment_id">
     <td><CopyableCode code="environment_id" /></td>
@@ -420,8 +502,15 @@ SELECT
 id,
 name,
 project_id,
+source_environment_name,
 can_access,
 canvas_group_refs,
+clearance_caching_turned_off,
+clearance_default,
+clearance_default_updated_at,
+clearance_propagated_at,
+clearance_propagation_error,
+clearance_service_counts,
 config,
 config_etag,
 created_at,
@@ -446,8 +535,15 @@ SELECT
 id,
 name,
 project_id,
+source_environment_name,
 can_access,
 canvas_group_refs,
+clearance_caching_turned_off,
+clearance_default,
+clearance_default_updated_at,
+clearance_propagated_at,
+clearance_propagation_error,
+clearance_service_counts,
 config,
 config_etag,
 created_at,
@@ -501,8 +597,15 @@ RETURNING
 id,
 name,
 project_id,
+source_environment_name,
 can_access,
 canvas_group_refs,
+clearance_caching_turned_off,
+clearance_default,
+clearance_default_updated_at,
+clearance_propagated_at,
+clearance_propagation_error,
+clearance_service_counts,
 config,
 config_etag,
 created_at,
@@ -571,8 +674,15 @@ RETURNING
 id,
 name,
 project_id,
+source_environment_name,
 can_access,
 canvas_group_refs,
+clearance_caching_turned_off,
+clearance_default,
+clearance_default_updated_at,
+clearance_propagated_at,
+clearance_propagation_error,
+clearance_service_counts,
 config,
 config_etag,
 created_at,
@@ -618,6 +728,7 @@ id = '{{ id }}' --required
         { label: 'release_iac_partial', value: 'release_iac_partial' },
         { label: 'transfer_iac_partial', value: 'transfer_iac_partial' },
         { label: 'unskip_service', value: 'unskip_service' },
+        { label: 'update_clearance_default', value: 'update_clearance_default' },
         { label: 'upsert_config_plan_comment', value: 'upsert_config_plan_comment' }
     ]}
 >
@@ -669,6 +780,18 @@ Deploy a service that was skipped when its environment was created, along with i
 EXEC railway.environments.environments.unskip_service 
 @environment_id='{{ environment_id }}', --required
 @service_id='{{ service_id }}' --required
+;
+```
+</TabItem>
+<TabItem value="update_clearance_default">
+
+Sets whether Railway Authentication protects an environment's services that have no setting of their own, and pushes it to them. Requires a workspace admin; turning it on also requires the workspace's Railway Authentication entitlement. Services with edge caching on that it protects have their caching turned off. Backed by the Railway GraphQL mutation environmentClearanceDefaultUpdate.
+
+```sql
+EXEC railway.environments.environments.update_clearance_default 
+@enabled='{{ enabled }}', --required
+@environment_id='{{ environment_id }}', --required
+@project_id='{{ project_id }}' --required
 ;
 ```
 </TabItem>

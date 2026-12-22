@@ -69,7 +69,12 @@ One DeploymentSnapshot row.
 <tr>
     <td><CopyableCode code="variables" /></td>
     <td><code>object</code></td>
-    <td></td>
+    <td>Empty for archived deployments, whose variables are not kept (see variablesRedacted).</td>
+</tr>
+<tr>
+    <td><CopyableCode code="variables_redacted" /></td>
+    <td><code>boolean</code></td>
+    <td>True when the snapshot belongs only to archived deployments, so its variables are not returned.</td>
 </tr>
 </tbody>
 </table>
@@ -139,7 +144,8 @@ SELECT
 id,
 created_at,
 updated_at,
-variables
+variables,
+variables_redacted
 FROM railway.deployments.deployment_snapshots
 WHERE deployment_id = '{{ deployment_id }}' -- required
 ;

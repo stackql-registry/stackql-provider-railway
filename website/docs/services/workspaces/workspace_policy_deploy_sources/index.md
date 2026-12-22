@@ -69,7 +69,7 @@ One row per WorkspacePolicyDeploySourceAllowlist.
 <tr>
     <td><CopyableCode code="added_by" /></td>
     <td><code>object</code></td>
-    <td>User object</td>
+    <td>UserSummary object</td>
 </tr>
 <tr>
     <td><CopyableCode code="created_at" /></td>

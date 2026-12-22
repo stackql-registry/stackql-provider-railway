@@ -18,7 +18,7 @@ platform service documentation.
 
 :::info[Service Summary]
 
-total resources: __7__  
+total resources: __8__  
 
 :::
 
@@ -33,6 +33,7 @@ total resources: __7__
 <div class="providerDocColumn">
 <a href="/services/platform/signal_changes/">signal_changes</a><br />
 <a href="/services/platform/signal_evaluations/">signal_evaluations</a><br />
+<a href="/services/platform/signal_rollout/">signal_rollout</a><br />
 <a href="/services/platform/signals/">signals</a>
 </div>
 </div>

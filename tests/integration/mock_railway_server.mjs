@@ -297,7 +297,7 @@ function makeResolvers(store, pageSizes) {
       deploymentStop: (args) => { findDeployment(args.id); return true; },
       deploymentRedeploy: (args) => ({ ...findDeployment(args.id), id: 'f3a7c1e9-6d2b-4840-b5f6-9e0c4a8d2b73', status: 'QUEUED' }),
       apiTokenCreate: (args) => `mock-token-for-${args.input.name}`,
-      userBetaLeave: () => true,
+      userDiscordDisconnect: () => true,
       signalCreate: (args) => ({ id: 'sig-2', name: args.input.name, owner: args.input.owner, default: args.input.default, type: args.input.type }),
     },
   };

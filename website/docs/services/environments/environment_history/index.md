@@ -150,7 +150,7 @@ The following methods are available for this resource:
     <td><a href="#list"><CopyableCode code="list" /></a></td>
     <td><CopyableCode code="select" /></td>
     <td><a href="#parameter-environment_id"><code>environment_id</code></a></td>
-    <td><a href="#parameter-actions"><code>actions</code></a>, <a href="#parameter-objects"><code>objects</code></a>, <a href="#parameter-outcomes"><code>outcomes</code></a>, <a href="#parameter-service_ids"><code>service_ids</code></a></td>
+    <td><a href="#parameter-actions"><code>actions</code></a>, <a href="#parameter-mode"><code>mode</code></a>, <a href="#parameter-objects"><code>objects</code></a>, <a href="#parameter-outcomes"><code>outcomes</code></a>, <a href="#parameter-service_ids"><code>service_ids</code></a>, <a href="#parameter-since"><code>since</code></a></td>
     <td>Settled history for an environment (system events + terminal operations), newest first. Cursor-paginated. Backed by the Railway GraphQL query environmentHistory.</td>
 </tr>
 </tbody>
@@ -179,6 +179,11 @@ Parameters can be passed in the `WHERE` clause of a query. Check the [Methods](#
     <td><code>string</code></td>
     <td>GraphQL list literal, for example &#91;"a", "b"&#93;.</td>
 </tr>
+<tr id="parameter-mode">
+    <td><CopyableCode code="mode" /></td>
+    <td><code>string</code></td>
+    <td>ACTIVITY_FEED narrows history to what the dashboard's feed shows. It admits rows belonging to the project rather than to one environment, so a service arriving or leaving still appears. When `serviceIds` is given it also keeps rows that name no service, so the caller can scope them itself, and bounds the scan to thirty days unless `since` says otherwise. Leave unset for raw history.</td>
+</tr>
 <tr id="parameter-objects">
     <td><CopyableCode code="objects" /></td>
     <td><code>string</code></td>
@@ -193,6 +198,11 @@ Parameters can be passed in the `WHERE` clause of a query. Check the [Methods](#
     <td><CopyableCode code="service_ids" /></td>
     <td><code>string</code></td>
     <td>GraphQL list literal, for example &#91;"a", "b"&#93;.</td>
+</tr>
+<tr id="parameter-since">
+    <td><CopyableCode code="since" /></td>
+    <td><code>string</code></td>
+    <td>Inclusive ISO timestamp lower bound.</td>
 </tr>
 </tbody>
 </table>
@@ -229,9 +239,11 @@ source
 FROM railway.environments.environment_history
 WHERE environment_id = '{{ environment_id }}' -- required
 AND actions = '{{ actions }}'
+AND mode = '{{ mode }}'
 AND objects = '{{ objects }}'
 AND outcomes = '{{ outcomes }}'
 AND service_ids = '{{ service_ids }}'
+AND since = '{{ since }}'
 ;
 ```
 </TabItem>

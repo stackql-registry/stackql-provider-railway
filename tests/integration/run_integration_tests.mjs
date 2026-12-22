@@ -270,9 +270,9 @@ try {
   r = await sql(`EXEC /*+ SHOWRESULTS */ railway.deployments.deployments.restart @id = '${IDS.deployment}'`);
   check('EXEC with SHOWRESULTS returns the scalar result', r.rows && r.rows.length === 1 && String(r.rows[0].result) === 'true', r.err || JSON.stringify(r.rows));
   mark = mock.log.length;
-  r = await sql('EXEC railway.account.current_user.leave_beta');
+  r = await sql('EXEC railway.account.current_user.disconnect_discord');
   call = since(mark)[0];
-  check('mutation without arguments sends an empty variables object', /despatched successfully/.test(r.text || '') && call?.query === 'mutation { userBetaLeave }' && JSON.stringify(call?.variables) === '{}', `${r.text} ${call?.raw}`);
+  check('mutation without arguments sends an empty variables object', /despatched successfully/.test(r.text || '') && call?.query === 'mutation { userDiscordDisconnect }' && JSON.stringify(call?.variables) === '{}', `${r.text} ${call?.raw}`);
 
   console.log('\nEXEC with typed attributes');
   // EXEC accepts @parameters of string, object and array type only, so an

@@ -1,15 +1,15 @@
 --- 
-title: vercel_info
+title: pending_email_changes
 hide_title: false
 hide_table_of_contents: false
 keywords:
-  - vercel_info
-  - integrations
+  - pending_email_changes
+  - account
   - railway
   - infrastructure-as-code
   - configuration-as-data
   - cloud inventory
-description: "Query, deploy and manage the vercel_info resource in the railway integrations service using SQL"
+description: "Query, deploy and manage the pending_email_changes resource in the railway account service using SQL"
 custom_edit_url: null
 image: /img/stackql-railway-provider-featured-image.png
 ---
@@ -19,13 +19,13 @@ import CodeBlock from '@theme/CodeBlock';
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 
-Creates, updates, deletes, gets or lists a <code>vercel_info</code> resource.
+Creates, updates, deletes, gets or lists a <code>pending_email_changes</code> resource.
 
 ## Overview
 <table><tbody>
-<tr><td><b>Name</b></td><td><CopyableCode code="vercel_info" /></td></tr>
+<tr><td><b>Name</b></td><td><CopyableCode code="pending_email_changes" /></td></tr>
 <tr><td><b>Type</b></td><td>Resource</td></tr>
-<tr><td><b>Id</b></td><td><CopyableCode code="railway.integrations.vercel_info" /></td></tr>
+<tr><td><b>Id</b></td><td><CopyableCode code="railway.account.pending_email_changes" /></td></tr>
 </tbody></table>
 
 ## Fields
@@ -40,7 +40,7 @@ The following fields are returned by `SELECT` queries:
 >
 <TabItem value="get">
 
-One VercelInfo row.
+One PendingEmailChange row. An email change the authenticated user requested and has not confirmed yet.
 
 <table>
 <thead>
@@ -52,9 +52,19 @@ One VercelInfo row.
 </thead>
 <tbody>
 <tr>
-    <td><CopyableCode code="accounts" /></td>
-    <td><code>array</code></td>
-    <td>List of VercelAccount objects</td>
+    <td><CopyableCode code="email" /></td>
+    <td><code>string</code></td>
+    <td>The address the change is to.</td>
+</tr>
+<tr>
+    <td><CopyableCode code="expires_at" /></td>
+    <td><code>string (date-time)</code></td>
+    <td>When the confirmation link stops working.</td>
+</tr>
+<tr>
+    <td><CopyableCode code="requested_at" /></td>
+    <td><code>string (date-time)</code></td>
+    <td></td>
 </tr>
 </tbody>
 </table>
@@ -81,7 +91,7 @@ The following methods are available for this resource:
     <td><CopyableCode code="select" /></td>
     <td></td>
     <td></td>
-    <td>Get information about the user's Vercel accounts. Backed by the Railway GraphQL query vercelInfo.</td>
+    <td>The authenticated user's unconfirmed email change, if there is one. Backed by the Railway GraphQL query pendingEmailChange.</td>
 </tr>
 </tbody>
 </table>
@@ -112,12 +122,14 @@ Parameters can be passed in the `WHERE` clause of a query. Check the [Methods](#
 >
 <TabItem value="get">
 
-Get information about the user's Vercel accounts. Backed by the Railway GraphQL query vercelInfo.
+The authenticated user's unconfirmed email change, if there is one. Backed by the Railway GraphQL query pendingEmailChange.
 
 ```sql
 SELECT
-accounts
-FROM railway.integrations.vercel_info
+email,
+expires_at,
+requested_at
+FROM railway.account.pending_email_changes
 ;
 ```
 </TabItem>

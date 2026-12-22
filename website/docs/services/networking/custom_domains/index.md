@@ -258,7 +258,7 @@ The following methods are available for this resource:
     <td><CopyableCode code="exec" /></td>
     <td><a href="#parameter-id"><code>id</code></a></td>
     <td></td>
-    <td>Issues a new certificate. Backed by the Railway GraphQL mutation customDomainIssueCertificate.</td>
+    <td>Requests a new certificate for a custom domain. Refused while the current certificate is valid for more than 30 days, and within 15 minutes of the previous request for the domain. Backed by the Railway GraphQL mutation customDomainIssueCertificate.</td>
 </tr>
 </tbody>
 </table>
@@ -490,7 +490,7 @@ id = '{{ id }}' --required
 >
 <TabItem value="issue_certificate">
 
-Issues a new certificate. Backed by the Railway GraphQL mutation customDomainIssueCertificate.
+Requests a new certificate for a custom domain. Refused while the current certificate is valid for more than 30 days, and within 15 minutes of the previous request for the domain. Backed by the Railway GraphQL mutation customDomainIssueCertificate.
 
 ```sql
 EXEC railway.networking.custom_domains.issue_certificate 

@@ -101,7 +101,7 @@ The following methods are available for this resource:
     <td><CopyableCode code="select" /></td>
     <td><a href="#parameter-environment_id"><code>environment_id</code></a></td>
     <td><a href="#parameter-after_date"><code>after_date</code></a>, <a href="#parameter-after_limit"><code>after_limit</code></a>, <a href="#parameter-anchor_date"><code>anchor_date</code></a>, <a href="#parameter-before_date"><code>before_date</code></a>, <a href="#parameter-before_limit"><code>before_limit</code></a>, <a href="#parameter-filter"><code>filter</code></a></td>
-    <td>Fetch logs for a project environment. Build logs are excluded unless a snapshot ID is explicitly provided in the filter. Backed by the Railway GraphQL query environmentLogs.</td>
+    <td>Fetch logs for a project environment. Build logs are excluded unless a snapshot ID is explicitly provided in the filter. Prefer `railqlQuery` (RailQL), which reads the same data with filtering, aggregation and paging: pass the environment's `environmentId` and a query such as `logs&#123;service=api level=error&#125;`. See https:​//docs.railway.com/observability/railql. Backed by the Railway GraphQL query environmentLogs.</td>
 </tr>
 </tbody>
 </table>
@@ -167,7 +167,7 @@ Parameters can be passed in the `WHERE` clause of a query. Check the [Methods](#
 >
 <TabItem value="list">
 
-Fetch logs for a project environment. Build logs are excluded unless a snapshot ID is explicitly provided in the filter. Backed by the Railway GraphQL query environmentLogs.
+Fetch logs for a project environment. Build logs are excluded unless a snapshot ID is explicitly provided in the filter. Prefer `railqlQuery` (RailQL), which reads the same data with filtering, aggregation and paging: pass the environment's `environmentId` and a query such as `logs&#123;service=api level=error&#125;`. See https://docs.railway.com/observability/railql. Backed by the Railway GraphQL query environmentLogs.
 
 ```sql
 SELECT

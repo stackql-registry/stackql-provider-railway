@@ -92,6 +92,11 @@ One EnvironmentPatch row.
     <td></td>
 </tr>
 <tr>
+    <td><CopyableCode code="staging_lane" /></td>
+    <td><code>string</code></td>
+    <td>Whose staged changes these are: null for the environment's own, `agent:&lt;id&gt;` for a chat's.</td>
+</tr>
+<tr>
     <td><CopyableCode code="status" /></td>
     <td><code>string</code></td>
     <td> (APPLYING, COMMITTED, FAILED, STAGED)</td>
@@ -100,6 +105,11 @@ One EnvironmentPatch row.
     <td><CopyableCode code="updated_at" /></td>
     <td><code>string (date-time)</code></td>
     <td></td>
+</tr>
+<tr>
+    <td><CopyableCode code="variables_redacted" /></td>
+    <td><code>boolean</code></td>
+    <td>True when this patch is served from the long-term archive: variable names are kept, values are not.</td>
 </tr>
 </tbody>
 </table>
@@ -208,8 +218,10 @@ created_at,
 last_applied_error,
 message,
 patch,
+staging_lane,
 status,
-updated_at
+updated_at,
+variables_redacted
 FROM railway.environments.environment_staged_changes
 WHERE environment_id = '{{ environment_id }}' -- required
 ;

@@ -78,6 +78,11 @@ One ServiceInstance row.
     <td>All currently active (deployed and running) deployments for this service instance</td>
 </tr>
 <tr>
+    <td><CopyableCode code="auto_instrumentation_enabled" /></td>
+    <td><code>boolean</code></td>
+    <td>Instrument the service's processes with eBPF (OBI) for supported runtimes, no code changes. Only active while tracingEnabled is true.</td>
+</tr>
+<tr>
     <td><CopyableCode code="build_command" /></td>
     <td><code>string</code></td>
     <td></td>
@@ -86,6 +91,16 @@ One ServiceInstance row.
     <td><CopyableCode code="builder" /></td>
     <td><code>string</code></td>
     <td> (HEROKU, NIXPACKS, PAKETO, RAILPACK)</td>
+</tr>
+<tr>
+    <td><CopyableCode code="clearance" /></td>
+    <td><code>boolean</code></td>
+    <td>This service's own Railway Authentication setting. Null means no setting of its own: it follows the environment's default (see clearanceEffective).</td>
+</tr>
+<tr>
+    <td><CopyableCode code="clearance_effective" /></td>
+    <td><code>boolean</code></td>
+    <td>Whether Railway Authentication protects this service's HTTP domains: its own setting, else its environment's default.</td>
 </tr>
 <tr>
     <td><CopyableCode code="created_at" /></td>
@@ -128,13 +143,33 @@ One ServiceInstance row.
     <td>Whether any deployment was ever created for this service instance, including deployments that have since been removed. Distinguishes a service that was torn down (all deployments removed) from one that has never deployed — latestDeployment and activeDeployments are null/empty for both.</td>
 </tr>
 <tr>
+    <td><CopyableCode code="healthcheck_command" /></td>
+    <td><code>string</code></td>
+    <td></td>
+</tr>
+<tr>
     <td><CopyableCode code="healthcheck_path" /></td>
     <td><code>string</code></td>
     <td></td>
 </tr>
 <tr>
+    <td><CopyableCode code="healthcheck_port" /></td>
+    <td><code>integer</code></td>
+    <td>Port for TCP healthchecks; null probes the service port.</td>
+</tr>
+<tr>
     <td><CopyableCode code="healthcheck_timeout" /></td>
     <td><code>integer</code></td>
+    <td></td>
+</tr>
+<tr>
+    <td><CopyableCode code="healthcheck_type" /></td>
+    <td><code>string</code></td>
+    <td> (EXEC, HTTP, TCP)</td>
+</tr>
+<tr>
+    <td><CopyableCode code="hide_unhealthy_replicas" /></td>
+    <td><code>boolean</code></td>
     <td></td>
 </tr>
 <tr>
@@ -160,11 +195,6 @@ One ServiceInstance row.
 <tr>
     <td><CopyableCode code="nixpacks_plan" /></td>
     <td><code>object</code></td>
-    <td></td>
-</tr>
-<tr>
-    <td><CopyableCode code="num_replicas" /></td>
-    <td><code>integer</code></td>
     <td></td>
 </tr>
 <tr>
@@ -238,6 +268,11 @@ One ServiceInstance row.
     <td></td>
 </tr>
 <tr>
+    <td><CopyableCode code="tracing_enabled" /></td>
+    <td><code>boolean</code></td>
+    <td>Trace requests to the service in this environment: the edge records a span per client-facing request to its domains and the next deploy provides the OpenTelemetry exporter variables.</td>
+</tr>
+<tr>
     <td><CopyableCode code="updated_at" /></td>
     <td><code>string (date-time)</code></td>
     <td></td>
@@ -246,6 +281,16 @@ One ServiceInstance row.
     <td><CopyableCode code="upstream_url" /></td>
     <td><code>string</code></td>
     <td></td>
+</tr>
+<tr>
+    <td><CopyableCode code="uses_config_as_code" /></td>
+    <td><code>boolean</code></td>
+    <td>Whether this instance still uses Config as Code: it has a config file path, or a deploy has read a repo config file. Setting railwayConfigFile to an empty string ends it.</td>
+</tr>
+<tr>
+    <td><CopyableCode code="vm_cron_phase_seconds" /></td>
+    <td><code>integer</code></td>
+    <td>For a cron service run by a VM deployment: how many seconds after each scheduled time its runs start, the same on every run. Null otherwise.</td>
 </tr>
 <tr>
     <td><CopyableCode code="watch_patterns" /></td>
@@ -294,6 +339,11 @@ One row per ServiceInstance.
     <td>All currently active (deployed and running) deployments for this service instance</td>
 </tr>
 <tr>
+    <td><CopyableCode code="auto_instrumentation_enabled" /></td>
+    <td><code>boolean</code></td>
+    <td>Instrument the service's processes with eBPF (OBI) for supported runtimes, no code changes. Only active while tracingEnabled is true.</td>
+</tr>
+<tr>
     <td><CopyableCode code="build_command" /></td>
     <td><code>string</code></td>
     <td></td>
@@ -302,6 +352,16 @@ One row per ServiceInstance.
     <td><CopyableCode code="builder" /></td>
     <td><code>string</code></td>
     <td> (HEROKU, NIXPACKS, PAKETO, RAILPACK)</td>
+</tr>
+<tr>
+    <td><CopyableCode code="clearance" /></td>
+    <td><code>boolean</code></td>
+    <td>This service's own Railway Authentication setting. Null means no setting of its own: it follows the environment's default (see clearanceEffective).</td>
+</tr>
+<tr>
+    <td><CopyableCode code="clearance_effective" /></td>
+    <td><code>boolean</code></td>
+    <td>Whether Railway Authentication protects this service's HTTP domains: its own setting, else its environment's default.</td>
 </tr>
 <tr>
     <td><CopyableCode code="created_at" /></td>
@@ -344,13 +404,33 @@ One row per ServiceInstance.
     <td>Whether any deployment was ever created for this service instance, including deployments that have since been removed. Distinguishes a service that was torn down (all deployments removed) from one that has never deployed — latestDeployment and activeDeployments are null/empty for both.</td>
 </tr>
 <tr>
+    <td><CopyableCode code="healthcheck_command" /></td>
+    <td><code>string</code></td>
+    <td></td>
+</tr>
+<tr>
     <td><CopyableCode code="healthcheck_path" /></td>
     <td><code>string</code></td>
     <td></td>
 </tr>
 <tr>
+    <td><CopyableCode code="healthcheck_port" /></td>
+    <td><code>integer</code></td>
+    <td>Port for TCP healthchecks; null probes the service port.</td>
+</tr>
+<tr>
     <td><CopyableCode code="healthcheck_timeout" /></td>
     <td><code>integer</code></td>
+    <td></td>
+</tr>
+<tr>
+    <td><CopyableCode code="healthcheck_type" /></td>
+    <td><code>string</code></td>
+    <td> (EXEC, HTTP, TCP)</td>
+</tr>
+<tr>
+    <td><CopyableCode code="hide_unhealthy_replicas" /></td>
+    <td><code>boolean</code></td>
     <td></td>
 </tr>
 <tr>
@@ -376,11 +456,6 @@ One row per ServiceInstance.
 <tr>
     <td><CopyableCode code="nixpacks_plan" /></td>
     <td><code>object</code></td>
-    <td></td>
-</tr>
-<tr>
-    <td><CopyableCode code="num_replicas" /></td>
-    <td><code>integer</code></td>
     <td></td>
 </tr>
 <tr>
@@ -454,6 +529,11 @@ One row per ServiceInstance.
     <td></td>
 </tr>
 <tr>
+    <td><CopyableCode code="tracing_enabled" /></td>
+    <td><code>boolean</code></td>
+    <td>Trace requests to the service in this environment: the edge records a span per client-facing request to its domains and the next deploy provides the OpenTelemetry exporter variables.</td>
+</tr>
+<tr>
     <td><CopyableCode code="updated_at" /></td>
     <td><code>string (date-time)</code></td>
     <td></td>
@@ -462,6 +542,16 @@ One row per ServiceInstance.
     <td><CopyableCode code="upstream_url" /></td>
     <td><code>string</code></td>
     <td></td>
+</tr>
+<tr>
+    <td><CopyableCode code="uses_config_as_code" /></td>
+    <td><code>boolean</code></td>
+    <td>Whether this instance still uses Config as Code: it has a config file path, or a deploy has read a repo config file. Setting railwayConfigFile to an empty string ends it.</td>
+</tr>
+<tr>
+    <td><CopyableCode code="vm_cron_phase_seconds" /></td>
+    <td><code>integer</code></td>
+    <td>For a cron service run by a VM deployment: how many seconds after each scheduled time its runs start, the same on every run. Null otherwise.</td>
 </tr>
 <tr>
     <td><CopyableCode code="watch_patterns" /></td>
@@ -510,6 +600,13 @@ The following methods are available for this resource:
     <td>Update a service instance. Backed by the Railway GraphQL mutation serviceInstanceUpdate.</td>
 </tr>
 <tr>
+    <td><a href="#add_database_read_only_public_url"><CopyableCode code="add_database_read_only_public_url" /></a></td>
+    <td><CopyableCode code="exec" /></td>
+    <td><a href="#parameter-environment_id"><code>environment_id</code></a>, <a href="#parameter-service_id"><code>service_id</code></a></td>
+    <td></td>
+    <td>Add the public read-only URL (`READONLY_DATABASE_PUBLIC_URL`) to a database, or to the pooler in front of it, that has the read-only credential and public access. The credential is never written with a public URL: this is the only way one comes to exist. Nothing is redeployed. Refused on a service with no public access and on an HA cluster. False when the service already had the URL. Backed by the Railway GraphQL mutation databaseReadOnlyPublicUrlAdd.</td>
+</tr>
+<tr>
     <td><a href="#clear_auto_update_snooze"><CopyableCode code="clear_auto_update_snooze" /></a></td>
     <td><CopyableCode code="exec" /></td>
     <td><a href="#parameter-environment_id"><code>environment_id</code></a>, <a href="#parameter-service_id"><code>service_id</code></a></td>
@@ -535,21 +632,21 @@ The following methods are available for this resource:
     <td><CopyableCode code="exec" /></td>
     <td><a href="#parameter-environment_id"><code>environment_id</code></a>, <a href="#parameter-service_id"><code>service_id</code></a></td>
     <td></td>
-    <td>Dismiss a platform-armed database security update notice and stand down the scheduled redeploy. Backed by the Railway GraphQL mutation serviceInstanceVulnRemediationDismiss.</td>
+    <td>Dismiss a pending database security update and cancel its scheduled redeploy. Backed by the Railway GraphQL mutation serviceInstanceVulnRemediationDismiss.</td>
 </tr>
 <tr>
     <td><a href="#generate_shell_token"><CopyableCode code="generate_shell_token" /></a></td>
     <td><CopyableCode code="exec" /></td>
     <td><a href="#parameter-environment_id"><code>environment_id</code></a>, <a href="#parameter-instance_id"><code>instance_id</code></a>, <a href="#parameter-scope"><code>scope</code></a></td>
     <td><a href="#parameter-kind"><code>kind</code></a>, <a href="#parameter-port"><code>port</code></a>, <a href="#parameter-service_id"><code>service_id</code></a></td>
-    <td>Mints a 5-minute JWT for opening a browser WS session against tcp-proxy. Backed by the Railway GraphQL mutation generateShellToken.</td>
+    <td>Creates a short-lived (5-minute) token for opening a shell, file, or network session to a running deployment. Backed by the Railway GraphQL mutation generateShellToken.</td>
 </tr>
 <tr>
     <td><a href="#patch_vuln_now"><CopyableCode code="patch_vuln_now" /></a></td>
     <td><CopyableCode code="exec" /></td>
     <td><a href="#parameter-environment_id"><code>environment_id</code></a>, <a href="#parameter-service_id"><code>service_id</code></a></td>
     <td></td>
-    <td>Immediately apply a platform-armed database security update (backup + redeploy). Returns the new deployment id. Backed by the Railway GraphQL mutation serviceInstanceVulnRemediationPatchNow.</td>
+    <td>Apply a pending database security update now (backup, then redeploy). Returns the new deployment id. Backed by the Railway GraphQL mutation serviceInstanceVulnRemediationPatchNow.</td>
 </tr>
 <tr>
     <td><a href="#redeploy"><CopyableCode code="redeploy" /></a></td>
@@ -559,11 +656,18 @@ The following methods are available for this resource:
     <td>Redeploy a service instance. Backed by the Railway GraphQL mutation serviceInstanceRedeploy.</td>
 </tr>
 <tr>
+    <td><a href="#reset_database_password"><CopyableCode code="reset_database_password" /></a></td>
+    <td><CopyableCode code="exec" /></td>
+    <td><a href="#parameter-database_type"><code>database_type</code></a>, <a href="#parameter-environment_id"><code>environment_id</code></a>, <a href="#parameter-service_id"><code>service_id</code></a></td>
+    <td><a href="#parameter-read_only"><code>read_only</code></a></td>
+    <td>Reset database credentials, coordinating all members for an HA cluster. On an HA cluster the rotation keeps running after this returns (`rotationInProgress`); follow `databasePasswordRotationProgress` until it reports DONE. Backed by the Railway GraphQL mutation databasePasswordReset.</td>
+</tr>
+<tr>
     <td><a href="#snooze_auto_update"><CopyableCode code="snooze_auto_update" /></a></td>
     <td><CopyableCode code="exec" /></td>
     <td><a href="#parameter-environment_id"><code>environment_id</code></a>, <a href="#parameter-service_id"><code>service_id</code></a></td>
     <td><a href="#parameter-snooze_days"><code>snooze_days</code></a></td>
-    <td>Skip the next scheduled auto-update occurrence for a service instance, applied immediately (no config staging, no redeploy). The recurring maintenance window and update policy are untouched — this only delays the next fire. Backed by the Railway GraphQL mutation serviceInstanceAutoUpdateSnooze.</td>
+    <td>Skip the next scheduled auto-update for a service instance. Takes effect immediately, with no staged change and no redeploy. The maintenance window and update policy stay as they are. This only delays the next scheduled update. Backed by the Railway GraphQL mutation serviceInstanceAutoUpdateSnooze.</td>
 </tr>
 <tr>
     <td><a href="#update_auto_update_schedule"><CopyableCode code="update_auto_update_schedule" /></a></td>
@@ -571,6 +675,13 @@ The following methods are available for this resource:
     <td><a href="#parameter-environment_id"><code>environment_id</code></a>, <a href="#parameter-schedule"><code>schedule</code></a>, <a href="#parameter-service_id"><code>service_id</code></a></td>
     <td></td>
     <td>Update the auto-update maintenance window for a service instance, applied immediately (no config staging, no redeploy). Only the schedule changes — the update policy is untouched. Backed by the Railway GraphQL mutation serviceInstanceAutoUpdateScheduleUpdate.</td>
+</tr>
+<tr>
+    <td><a href="#update_clearance"><CopyableCode code="update_clearance" /></a></td>
+    <td><CopyableCode code="exec" /></td>
+    <td><a href="#parameter-environment_id"><code>environment_id</code></a>, <a href="#parameter-project_id"><code>project_id</code></a>, <a href="#parameter-service_id"><code>service_id</code></a></td>
+    <td><a href="#parameter-enabled"><code>enabled</code></a></td>
+    <td>Sets a service instance's own Railway Authentication setting: on, off, or none (follow the environment's default). Requires a workspace admin; ending up on also requires the workspace's Railway Authentication entitlement and edge caching off. Backed by the Railway GraphQL mutation serviceInstanceClearanceUpdate.</td>
 </tr>
 </tbody>
 </table>
@@ -608,6 +719,16 @@ Parameters can be passed in the `WHERE` clause of a query. Check the [Methods](#
     <td><code>string</code></td>
     <td></td>
 </tr>
+<tr id="parameter-database_type">
+    <td><CopyableCode code="database_type" /></td>
+    <td><code>string</code></td>
+    <td></td>
+</tr>
+<tr id="parameter-enabled">
+    <td><CopyableCode code="enabled" /></td>
+    <td><code>string</code></td>
+    <td>On or off. Null (or omitted) removes the service's own setting so it follows the environment's default. Boolean passed as a string, for example 'true'.</td>
+</tr>
 <tr id="parameter-instance_id">
     <td><CopyableCode code="instance_id" /></td>
     <td><code>string</code></td>
@@ -627,6 +748,11 @@ Parameters can be passed in the `WHERE` clause of a query. Check the [Methods](#
     <td><CopyableCode code="port" /></td>
     <td><code>string</code></td>
     <td>Integer passed as a string, for example '1'.</td>
+</tr>
+<tr id="parameter-read_only">
+    <td><CopyableCode code="read_only" /></td>
+    <td><code>string</code></td>
+    <td>Act on the database's read-only credential (the `READONLY_` variables) instead of the read and write one: adds it where the database has none, and gives it a new password where it has one. PostgreSQL and MySQL. A PostgreSQL database redeploys either way; a PostgreSQL HA cluster restarts its members one at a time and the call returns before that ends (`rotationInProgress`). A MySQL database, cluster or not, gets the user while it runs and does not restart; a new password redeploys the services that reference it. Boolean passed as a string, for example 'true'.</td>
 </tr>
 <tr id="parameter-schedule">
     <td><CopyableCode code="schedule" /></td>
@@ -666,8 +792,11 @@ environment_id,
 service_id,
 service_name,
 active_deployments,
+auto_instrumentation_enabled,
 build_command,
 builder,
+clearance,
+clearance_effective,
 created_at,
 cron_schedule,
 deleted_at,
@@ -676,14 +805,17 @@ domains,
 draining_seconds,
 edge_config,
 has_ever_deployed,
+healthcheck_command,
 healthcheck_path,
+healthcheck_port,
 healthcheck_timeout,
+healthcheck_type,
+hide_unhealthy_replicas,
 ipv6_egress_enabled,
 is_updatable,
 latest_deployment,
 next_cron_run_at,
 nixpacks_plan,
-num_replicas,
 overlap_seconds,
 pre_deploy_command,
 pre_deploy_timeout_seconds,
@@ -698,8 +830,11 @@ service,
 sleep_application,
 source,
 start_command,
+tracing_enabled,
 updated_at,
 upstream_url,
+uses_config_as_code,
+vm_cron_phase_seconds,
 watch_patterns
 FROM railway.services.service_instances
 WHERE environment_id = '{{ environment_id }}' -- required
@@ -718,8 +853,11 @@ environment_id,
 service_id,
 service_name,
 active_deployments,
+auto_instrumentation_enabled,
 build_command,
 builder,
+clearance,
+clearance_effective,
 created_at,
 cron_schedule,
 deleted_at,
@@ -728,14 +866,17 @@ domains,
 draining_seconds,
 edge_config,
 has_ever_deployed,
+healthcheck_command,
 healthcheck_path,
+healthcheck_port,
 healthcheck_timeout,
+healthcheck_type,
+hide_unhealthy_replicas,
 ipv6_egress_enabled,
 is_updatable,
 latest_deployment,
 next_cron_run_at,
 nixpacks_plan,
-num_replicas,
 overlap_seconds,
 pre_deploy_command,
 pre_deploy_timeout_seconds,
@@ -750,8 +891,11 @@ service,
 sleep_application,
 source,
 start_command,
+tracing_enabled,
 updated_at,
 upstream_url,
+uses_config_as_code,
+vm_cron_phase_seconds,
 watch_patterns
 FROM railway.services.service_instances
 WHERE environment_id = '{{ environment_id }}' -- required
@@ -778,13 +922,18 @@ Update a service instance. Backed by the Railway GraphQL mutation serviceInstanc
 UPDATE railway.services.service_instances
 SET 
 environment_id = '{{ environment_id }}',
+auto_instrumentation_enabled = '{{ auto_instrumentation_enabled }}',
 build_command = '{{ build_command }}',
 builder = '{{ builder }}',
 cron_schedule = '{{ cron_schedule }}',
 dockerfile_path = '{{ dockerfile_path }}',
 draining_seconds = '{{ draining_seconds }}',
+healthcheck_command = '{{ healthcheck_command }}',
 healthcheck_path = '{{ healthcheck_path }}',
+healthcheck_port = '{{ healthcheck_port }}',
 healthcheck_timeout = '{{ healthcheck_timeout }}',
+healthcheck_type = '{{ healthcheck_type }}',
+hide_unhealthy_replicas = '{{ hide_unhealthy_replicas }}',
 ipv6_egress_enabled = '{{ ipv6_egress_enabled }}',
 multi_region_config = '{{ multi_region_config }}',
 nixpacks_plan = '{{ nixpacks_plan }}',
@@ -801,6 +950,7 @@ root_directory = '{{ root_directory }}',
 sleep_application = '{{ sleep_application }}',
 source = '{{ source }}',
 start_command = '{{ start_command }}',
+tracing_enabled = '{{ tracing_enabled }}',
 watch_patterns = '{{ watch_patterns }}'
 WHERE 
 service_id = '{{ service_id }}' --required
@@ -814,8 +964,9 @@ result;
 ## Lifecycle Methods
 
 <Tabs
-    defaultValue="clear_auto_update_snooze"
+    defaultValue="add_database_read_only_public_url"
     values={[
+        { label: 'add_database_read_only_public_url', value: 'add_database_read_only_public_url' },
         { label: 'clear_auto_update_snooze', value: 'clear_auto_update_snooze' },
         { label: 'deploy', value: 'deploy' },
         { label: 'deploy_v2', value: 'deploy_v2' },
@@ -823,10 +974,23 @@ result;
         { label: 'generate_shell_token', value: 'generate_shell_token' },
         { label: 'patch_vuln_now', value: 'patch_vuln_now' },
         { label: 'redeploy', value: 'redeploy' },
+        { label: 'reset_database_password', value: 'reset_database_password' },
         { label: 'snooze_auto_update', value: 'snooze_auto_update' },
-        { label: 'update_auto_update_schedule', value: 'update_auto_update_schedule' }
+        { label: 'update_auto_update_schedule', value: 'update_auto_update_schedule' },
+        { label: 'update_clearance', value: 'update_clearance' }
     ]}
 >
+<TabItem value="add_database_read_only_public_url">
+
+Add the public read-only URL (`READONLY_DATABASE_PUBLIC_URL`) to a database, or to the pooler in front of it, that has the read-only credential and public access. The credential is never written with a public URL: this is the only way one comes to exist. Nothing is redeployed. Refused on a service with no public access and on an HA cluster. False when the service already had the URL. Backed by the Railway GraphQL mutation databaseReadOnlyPublicUrlAdd.
+
+```sql
+EXEC railway.services.service_instances.add_database_read_only_public_url 
+@environment_id='{{ environment_id }}', --required
+@service_id='{{ service_id }}' --required
+;
+```
+</TabItem>
 <TabItem value="clear_auto_update_snooze">
 
 Undo an active auto-update skip for a service instance, applied immediately (no config staging, no redeploy). The recurring maintenance window and update policy are untouched — the next scheduled occurrence fires normally again. Backed by the Railway GraphQL mutation serviceInstanceAutoUpdateSnoozeClear.
@@ -865,7 +1029,7 @@ EXEC railway.services.service_instances.deploy_v2
 </TabItem>
 <TabItem value="dismiss_vuln_remediation">
 
-Dismiss a platform-armed database security update notice and stand down the scheduled redeploy. Backed by the Railway GraphQL mutation serviceInstanceVulnRemediationDismiss.
+Dismiss a pending database security update and cancel its scheduled redeploy. Backed by the Railway GraphQL mutation serviceInstanceVulnRemediationDismiss.
 
 ```sql
 EXEC railway.services.service_instances.dismiss_vuln_remediation 
@@ -876,7 +1040,7 @@ EXEC railway.services.service_instances.dismiss_vuln_remediation
 </TabItem>
 <TabItem value="generate_shell_token">
 
-Mints a 5-minute JWT for opening a browser WS session against tcp-proxy. Backed by the Railway GraphQL mutation generateShellToken.
+Creates a short-lived (5-minute) token for opening a shell, file, or network session to a running deployment. Backed by the Railway GraphQL mutation generateShellToken.
 
 ```sql
 EXEC railway.services.service_instances.generate_shell_token 
@@ -891,7 +1055,7 @@ EXEC railway.services.service_instances.generate_shell_token
 </TabItem>
 <TabItem value="patch_vuln_now">
 
-Immediately apply a platform-armed database security update (backup + redeploy). Returns the new deployment id. Backed by the Railway GraphQL mutation serviceInstanceVulnRemediationPatchNow.
+Apply a pending database security update now (backup, then redeploy). Returns the new deployment id. Backed by the Railway GraphQL mutation serviceInstanceVulnRemediationPatchNow.
 
 ```sql
 EXEC railway.services.service_instances.patch_vuln_now 
@@ -911,9 +1075,22 @@ EXEC railway.services.service_instances.redeploy
 ;
 ```
 </TabItem>
+<TabItem value="reset_database_password">
+
+Reset database credentials, coordinating all members for an HA cluster. On an HA cluster the rotation keeps running after this returns (`rotationInProgress`); follow `databasePasswordRotationProgress` until it reports DONE. Backed by the Railway GraphQL mutation databasePasswordReset.
+
+```sql
+EXEC railway.services.service_instances.reset_database_password 
+@database_type='{{ database_type }}', --required
+@environment_id='{{ environment_id }}', --required
+@service_id='{{ service_id }}', --required
+@read_only='{{ read_only }}'
+;
+```
+</TabItem>
 <TabItem value="snooze_auto_update">
 
-Skip the next scheduled auto-update occurrence for a service instance, applied immediately (no config staging, no redeploy). The recurring maintenance window and update policy are untouched — this only delays the next fire. Backed by the Railway GraphQL mutation serviceInstanceAutoUpdateSnooze.
+Skip the next scheduled auto-update for a service instance. Takes effect immediately, with no staged change and no redeploy. The maintenance window and update policy stay as they are. This only delays the next scheduled update. Backed by the Railway GraphQL mutation serviceInstanceAutoUpdateSnooze.
 
 ```sql
 EXEC railway.services.service_instances.snooze_auto_update 
@@ -932,6 +1109,19 @@ EXEC railway.services.service_instances.update_auto_update_schedule
 @environment_id='{{ environment_id }}', --required
 @schedule='{{ schedule }}', --required
 @service_id='{{ service_id }}' --required
+;
+```
+</TabItem>
+<TabItem value="update_clearance">
+
+Sets a service instance's own Railway Authentication setting: on, off, or none (follow the environment's default). Requires a workspace admin; ending up on also requires the workspace's Railway Authentication entitlement and edge caching off. Backed by the Railway GraphQL mutation serviceInstanceClearanceUpdate.
+
+```sql
+EXEC railway.services.service_instances.update_clearance 
+@environment_id='{{ environment_id }}', --required
+@project_id='{{ project_id }}', --required
+@service_id='{{ service_id }}', --required
+@enabled='{{ enabled }}'
 ;
 ```
 </TabItem>

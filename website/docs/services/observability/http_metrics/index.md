@@ -86,7 +86,7 @@ The following methods are available for this resource:
     <td><CopyableCode code="select" /></td>
     <td><a href="#parameter-end_date"><code>end_date</code></a>, <a href="#parameter-environment_id"><code>environment_id</code></a>, <a href="#parameter-service_id"><code>service_id</code></a>, <a href="#parameter-start_date"><code>start_date</code></a></td>
     <td><a href="#parameter-method"><code>method</code></a>, <a href="#parameter-path"><code>path</code></a>, <a href="#parameter-status_code"><code>status_code</code></a>, <a href="#parameter-step_seconds"><code>step_seconds</code></a></td>
-    <td>Get HTTP request metrics for a service. Backed by the Railway GraphQL query httpMetrics.</td>
+    <td>Get HTTP request metrics for a service. Prefer `railqlQuery` (RailQL), which reads the same data with filtering, aggregation and paging: pass the environment's `environmentId` and a query such as `http&#123;service=api&#125; rollup count`. See https:​//docs.railway.com/observability/railql. Backed by the Railway GraphQL query httpMetrics.</td>
 </tr>
 </tbody>
 </table>
@@ -157,7 +157,7 @@ Parameters can be passed in the `WHERE` clause of a query. Check the [Methods](#
 >
 <TabItem value="list">
 
-Get HTTP request metrics for a service. Backed by the Railway GraphQL query httpMetrics.
+Get HTTP request metrics for a service. Prefer `railqlQuery` (RailQL), which reads the same data with filtering, aggregation and paging: pass the environment's `environmentId` and a query such as `http&#123;service=api&#125; rollup count`. See https://docs.railway.com/observability/railql. Backed by the Railway GraphQL query httpMetrics.
 
 ```sql
 SELECT

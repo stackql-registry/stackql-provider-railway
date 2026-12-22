@@ -67,6 +67,11 @@ One CloudAgentTaskResult row.
     <td></td>
 </tr>
 <tr>
+    <td><CopyableCode code="attachments" /></td>
+    <td><code>array</code></td>
+    <td>Files the agent linked in its result, once it ends.</td>
+</tr>
+<tr>
     <td><CopyableCode code="completed_at" /></td>
     <td><code>string</code></td>
     <td></td>
@@ -87,6 +92,31 @@ One CloudAgentTaskResult row.
     <td></td>
 </tr>
 <tr>
+    <td><CopyableCode code="model" /></td>
+    <td><code>string</code></td>
+    <td>The model the turn ran on, once it was submitted.</td>
+</tr>
+<tr>
+    <td><CopyableCode code="pending_interactions" /></td>
+    <td><code>array</code></td>
+    <td>Answer these with cloudAgentTaskRespond.</td>
+</tr>
+<tr>
+    <td><CopyableCode code="progress" /></td>
+    <td><code>object</code></td>
+    <td>CloudAgentTaskProgress object</td>
+</tr>
+<tr>
+    <td><CopyableCode code="publish" /></td>
+    <td><code>object</code></td>
+    <td>The agent's offer to publish its workspace, made with its publish-workspace tool, and how the publish went. Null when it made none.</td>
+</tr>
+<tr>
+    <td><CopyableCode code="reasoning_effort" /></td>
+    <td><code>string</code></td>
+    <td></td>
+</tr>
+<tr>
     <td><CopyableCode code="session_state" /></td>
     <td><code>string</code></td>
     <td></td>
@@ -94,7 +124,7 @@ One CloudAgentTaskResult row.
 <tr>
     <td><CopyableCode code="status" /></td>
     <td><code>string</code></td>
-    <td> (AWAITING_INPUT, COMPLETED, FAILED, PENDING, RUNNING)</td>
+    <td> (AWAITING_INPUT, CANCELLED, COMPLETED, FAILED, PENDING, RUNNING)</td>
 </tr>
 <tr>
     <td><CopyableCode code="structured_output" /></td>
@@ -130,8 +160,8 @@ The following methods are available for this resource:
     <td><a href="#get"><CopyableCode code="get" /></a></td>
     <td><CopyableCode code="select" /></td>
     <td><a href="#parameter-cloud_agent_id"><code>cloud_agent_id</code></a>, <a href="#parameter-session_id"><code>session_id</code></a></td>
-    <td></td>
-    <td>Read the latest task on an agent/session without waking the VM. Backed by the Railway GraphQL query cloudAgentTask.</td>
+    <td><a href="#parameter-task_id"><code>task_id</code></a></td>
+    <td>Read a task turn without waking the VM: the latest on the agent/session, or taskId's. Backed by the Railway GraphQL query cloudAgentTask.</td>
 </tr>
 <tr>
     <td><a href="#recover"><CopyableCode code="recover" /></a></td>
@@ -166,6 +196,11 @@ Parameters can be passed in the `WHERE` clause of a query. Check the [Methods](#
     <td><code>string</code></td>
     <td></td>
 </tr>
+<tr id="parameter-task_id">
+    <td><CopyableCode code="task_id" /></td>
+    <td><code>string</code></td>
+    <td>An earlier turn on this session; default the latest.</td>
+</tr>
 </tbody>
 </table>
 
@@ -179,17 +214,23 @@ Parameters can be passed in the `WHERE` clause of a query. Check the [Methods](#
 >
 <TabItem value="get">
 
-Read the latest task on an agent/session without waking the VM. Backed by the Railway GraphQL query cloudAgentTask.
+Read a task turn without waking the VM: the latest on the agent/session, or taskId's. Backed by the Railway GraphQL query cloudAgentTask.
 
 ```sql
 SELECT
 cloud_agent_id,
 session_id,
 task_id,
+attachments,
 completed_at,
 error,
 external_ref,
 metadata,
+model,
+pending_interactions,
+progress,
+publish,
+reasoning_effort,
 session_state,
 status,
 structured_output,
@@ -197,6 +238,7 @@ text
 FROM railway.agents.cloud_agent_task_results
 WHERE cloud_agent_id = '{{ cloud_agent_id }}' -- required
 AND session_id = '{{ session_id }}' -- required
+AND task_id = '{{ task_id }}'
 ;
 ```
 </TabItem>

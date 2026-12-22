@@ -77,9 +77,29 @@ One row per DeploymentInstanceExecution.
     <td></td>
 </tr>
 <tr>
+    <td><CopyableCode code="exit_code" /></td>
+    <td><code>integer</code></td>
+    <td></td>
+</tr>
+<tr>
+    <td><CopyableCode code="scheduled_for" /></td>
+    <td><code>string (date-time)</code></td>
+    <td>The occurrence this execution was for. createdAt is when it started.</td>
+</tr>
+<tr>
     <td><CopyableCode code="status" /></td>
     <td><code>string</code></td>
-    <td> (CRASHED, CREATED, EXITED, INITIALIZING, REMOVED, REMOVING, RESTARTING, RUNNING, SKIPPED, STOPPED)</td>
+    <td> (CRASHED, CREATED, EXITED, INITIALIZING, REMOVED, REMOVING, RESTARTING, RUNNING, SKIPPED, STOPPED, UNRESPONSIVE)</td>
+</tr>
+<tr>
+    <td><CopyableCode code="status_reason" /></td>
+    <td><code>string</code></td>
+    <td>What qualifies status: why it was SKIPPED (overlap, missed, refused), or a CRASHED timeout.</td>
+</tr>
+<tr>
+    <td><CopyableCode code="trigger" /></td>
+    <td><code>string</code></td>
+    <td>What started this execution: its schedule, or Run now. (MANUAL, SCHEDULED)</td>
 </tr>
 <tr>
     <td><CopyableCode code="updated_at" /></td>
@@ -173,7 +193,11 @@ deployment_id,
 completed_at,
 created_at,
 deployment_meta,
+exit_code,
+scheduled_for,
 status,
+status_reason,
+trigger,
 updated_at
 FROM railway.deployments.deployment_instance_executions
 WHERE environment_id = '{{ environment_id }}' -- required

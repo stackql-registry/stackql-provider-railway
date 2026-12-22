@@ -18,7 +18,7 @@ workspaces service documentation.
 
 :::info[Service Summary]
 
-total resources: __15__  
+total resources: __16__  
 
 :::
 
@@ -36,6 +36,7 @@ total resources: __15__
 </div>
 <div class="providerDocColumn">
 <a href="/services/workspaces/trusted_domains/">trusted_domains</a><br />
+<a href="/services/workspaces/workspace_api_tokens/">workspace_api_tokens</a><br />
 <a href="/services/workspaces/workspace_identity_providers/">workspace_identity_providers</a><br />
 <a href="/services/workspaces/workspace_members/">workspace_members</a><br />
 <a href="/services/workspaces/workspace_policies/">workspace_policies</a><br />
